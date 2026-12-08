@@ -313,6 +313,16 @@ class ChronosIntervalTest extends TestCase
         $this->assertStringStartsWith('-', $interval->toDateString());
     }
 
+    public function testToDateStringNegativeWithSeveralUnits(): void
+    {
+        $start = new Chronos('2020-01-02 12:30:00');
+        $end = new Chronos('2020-01-01 10:00:00');
+
+        $interval = ChronosInterval::instance($start->diff($end));
+        $this->assertSame('-1 day -2 hours -30 minutes', $interval->toDateString());
+        $this->assertEquals($end, $start->modify($interval->toDateString()));
+    }
+
     public function testToDateStringRoundTrip(): void
     {
         $original = ChronosInterval::create('P1Y2M3D');
