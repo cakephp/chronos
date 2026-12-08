@@ -193,6 +193,17 @@ class ChronosIntervalTest extends TestCase
         $this->assertSame('PT1.123456S', $interval->toIso8601String());
     }
 
+    public function testWithMicrosecondsFromDiff(): void
+    {
+        $start = new Chronos('2020-01-01 00:00:00');
+
+        $interval = ChronosInterval::instance($start->diff(new Chronos('2020-01-01 00:00:01.000249')));
+        $this->assertSame('PT1.000249S', $interval->toIso8601String());
+
+        $interval = ChronosInterval::instance($start->diff(new Chronos('2020-01-01 00:00:01.0157')));
+        $this->assertSame('PT1.0157S', $interval->toIso8601String());
+    }
+
     public function testCreateFromDateString(): void
     {
         $interval = ChronosInterval::createFromDateString('1 year + 2 months');

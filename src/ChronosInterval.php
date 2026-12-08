@@ -175,7 +175,7 @@ class ChronosInterval implements Stringable
             if ($this->interval->s || $this->interval->f) {
                 $seconds = (string)$this->interval->s;
                 if ($this->interval->f) {
-                    $fraction = rtrim(sprintf('%06d', (int)($this->interval->f * 1000000)), '0');
+                    $fraction = rtrim(sprintf('%06d', (int)round($this->interval->f * 1000000)), '0');
                     if ($fraction !== '') {
                         $seconds .= '.' . $fraction;
                     }
