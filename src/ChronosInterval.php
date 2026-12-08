@@ -364,9 +364,12 @@ class ChronosInterval implements Stringable
             return '0 seconds';
         }
 
-        $result = implode(' ', $parts);
+        // Each unit needs its own sign, otherwise "-1 day 2 hours" adds the hours
+        if ($this->interval->invert) {
+            $parts = array_map(fn(string $part): string => '-' . $part, $parts);
+        }
 
-        return $this->interval->invert ? '-' . $result : $result;
+        return implode(' ', $parts);
     }
 
     /**
