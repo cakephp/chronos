@@ -279,6 +279,40 @@ class ChronosIntervalTest extends TestCase
         $this->assertSame(3, $result->d);
     }
 
+    public function testAddInvertedInterval(): void
+    {
+        $inverted = ChronosInterval::instance(Chronos::parse('2020-01-02')->diff(Chronos::parse('2020-01-01')));
+        $this->assertTrue($inverted->isNegative());
+
+        $result = ChronosInterval::create('P3D')->add($inverted);
+        $this->assertSame('P2D', (string)$result);
+
+        $result = $inverted->add(ChronosInterval::create('P1D'));
+        $this->assertSame('PT0S', (string)$result);
+
+        $result = $inverted->add(ChronosInterval::create('P1DT2H'));
+        $this->assertSame('PT2H', (string)$result);
+
+        $result = $inverted->add($inverted);
+        $this->assertSame('-P2D', (string)$result);
+        $this->assertTrue($result->isNegative());
+    }
+
+    public function testSubInvertedInterval(): void
+    {
+        $inverted = ChronosInterval::instance(Chronos::parse('2020-01-02')->diff(Chronos::parse('2020-01-01')));
+
+        $result = ChronosInterval::create('P1D')->sub($inverted);
+        $this->assertSame('P2D', (string)$result);
+
+        $result = $inverted->sub(ChronosInterval::create('P1D'));
+        $this->assertSame('-P2D', (string)$result);
+        $this->assertTrue($result->isNegative());
+
+        $result = $inverted->sub($inverted);
+        $this->assertSame('PT0S', (string)$result);
+    }
+
     public function testToDateString(): void
     {
         $interval = ChronosInterval::create('P1Y2M3DT4H5M6S');
