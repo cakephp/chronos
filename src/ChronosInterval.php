@@ -334,7 +334,7 @@ class ChronosInterval implements Stringable
             min($values) < 0
         ) {
             $invert = 1;
-            $values = array_map(fn($value) => -$value, $values);
+            $values = array_map(fn(float|int $value): float|int => -$value, $values);
         }
 
         $result = new DateInterval('P0D');
