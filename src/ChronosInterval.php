@@ -279,26 +279,14 @@ class ChronosInterval implements Stringable
      * Returns a new ChronosInterval with the combined values.
      * Note: This performs simple addition of each component and does not
      * normalize overflow (e.g., 70 minutes stays as 70 minutes).
+     * Intervals marked as inverted (negative) are subtracted instead of added.
      *
      * @param \DateInterval|\Cake\Chronos\ChronosInterval $interval The interval to add.
      * @return static
      */
     public function add(DateInterval|ChronosInterval $interval): static
     {
-        if ($interval instanceof ChronosInterval) {
-            $interval = $interval->toNative();
-        }
-
-        $result = new DateInterval('P0D');
-        $result->y = $this->interval->y + $interval->y;
-        $result->m = $this->interval->m + $interval->m;
-        $result->d = $this->interval->d + $interval->d;
-        $result->h = $this->interval->h + $interval->h;
-        $result->i = $this->interval->i + $interval->i;
-        $result->s = $this->interval->s + $interval->s;
-        $result->f = $this->interval->f + $interval->f;
-
-        return new static($result);
+        return $this->combine($interval, 1);
     }
 
     /**
@@ -307,24 +295,57 @@ class ChronosInterval implements Stringable
      * Returns a new ChronosInterval with the subtracted values.
      * Note: This performs simple subtraction of each component. If any
      * component becomes negative, the result may be unexpected.
+     * Intervals marked as inverted (negative) are added instead of subtracted.
      *
      * @param \DateInterval|\Cake\Chronos\ChronosInterval $interval The interval to subtract.
      * @return static
      */
     public function sub(DateInterval|ChronosInterval $interval): static
     {
+        return $this->combine($interval, -1);
+    }
+
+    /**
+     * Combine this interval with another one, taking the invert flag of both into account.
+     *
+     * @param \DateInterval|\Cake\Chronos\ChronosInterval $interval The other interval.
+     * @param int $direction 1 to add the other interval, -1 to subtract it.
+     * @return static
+     */
+    protected function combine(DateInterval|ChronosInterval $interval, int $direction): static
+    {
         if ($interval instanceof ChronosInterval) {
             $interval = $interval->toNative();
         }
 
+        $left = $this->interval->invert ? -1 : 1;
+        $right = $direction * ($interval->invert ? -1 : 1);
+
+        $values = [];
+        foreach (['y', 'm', 'd', 'h', 'i', 's', 'f'] as $unit) {
+            $values[$unit] = $left * $this->interval->{$unit} + $right * $interval->{$unit};
+        }
+
+        // Only when an inverted interval is involved, express an all negative result as inverted.
+        $invert = 0;
+        if (
+            ($this->interval->invert || $interval->invert) &&
+            max($values) <= 0 &&
+            min($values) < 0
+        ) {
+            $invert = 1;
+            $values = array_map(fn(float|int $value): float|int => -$value, $values);
+        }
+
         $result = new DateInterval('P0D');
-        $result->y = $this->interval->y - $interval->y;
-        $result->m = $this->interval->m - $interval->m;
-        $result->d = $this->interval->d - $interval->d;
-        $result->h = $this->interval->h - $interval->h;
-        $result->i = $this->interval->i - $interval->i;
-        $result->s = $this->interval->s - $interval->s;
-        $result->f = $this->interval->f - $interval->f;
+        $result->y = (int)$values['y'];
+        $result->m = (int)$values['m'];
+        $result->d = (int)$values['d'];
+        $result->h = (int)$values['h'];
+        $result->i = (int)$values['i'];
+        $result->s = (int)$values['s'];
+        $result->f = (float)$values['f'];
+        $result->invert = $invert;
 
         return new static($result);
     }
