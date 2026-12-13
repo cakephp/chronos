@@ -360,11 +360,9 @@ class ChronosTime implements Stringable
      */
     protected static function mod(int $a, int $b): int
     {
-        if ($a < 0) {
-            return $a % $b + $b;
-        }
+        $remainder = $a % $b;
 
-        return $a % $b;
+        return $remainder < 0 ? $remainder + $b : $remainder;
     }
 
     /**

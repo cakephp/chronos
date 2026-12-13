@@ -150,6 +150,15 @@ class ChronosTimeTest extends TestCase
         $this->assertSame('23:59:59.999999', $t->format('H:i:s.u'));
     }
 
+    public function testNegativeWholeDaysWrapToMidnight(): void
+    {
+        $time = ChronosTime::midnight()->setHours(-24);
+        $this->assertSame(0, $time->getHours());
+        $this->assertTrue($time->isMidnight());
+
+        $this->assertTrue(ChronosTime::noon()->setTime(-48)->isStartOfDay());
+    }
+
     public function testSetters(): void
     {
         $t = ChronosTime::midnight()->setHours(24);
