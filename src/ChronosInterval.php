@@ -379,7 +379,7 @@ class ChronosInterval implements Stringable
             $parts[] = $this->interval->s . ' ' . ($this->interval->s === 1 ? 'second' : 'seconds');
         }
         $microseconds = (int)$this->interval->format('%f');
-        if ($microseconds) {
+        if ($microseconds !== 0) {
             $parts[] = $microseconds . ' ' . ($microseconds === 1 ? 'microsecond' : 'microseconds');
         }
 
