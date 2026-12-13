@@ -378,6 +378,10 @@ class ChronosInterval implements Stringable
         if ($this->interval->s) {
             $parts[] = $this->interval->s . ' ' . ($this->interval->s === 1 ? 'second' : 'seconds');
         }
+        $microseconds = (int)$this->interval->format('%f');
+        if ($microseconds) {
+            $parts[] = $microseconds . ' ' . ($microseconds === 1 ? 'microsecond' : 'microseconds');
+        }
 
         if ($parts === []) {
             return '0 seconds';
