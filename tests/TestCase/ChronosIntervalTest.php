@@ -313,6 +313,30 @@ class ChronosIntervalTest extends TestCase
         $this->assertSame('PT0S', (string)$result);
     }
 
+    public function testSubLargerIntervalIsNormalizedToNegative(): void
+    {
+        // Subtracting a larger interval from a smaller one must yield a
+        // canonical inverted interval, not an invalid spec such as "PT-1H".
+        $result = ChronosInterval::createFromValues(hours: 2)
+            ->sub(ChronosInterval::createFromValues(hours: 3));
+
+        $this->assertSame('-PT1H', $result->toIso8601String());
+        $this->assertTrue($result->isNegative());
+        $this->assertSame(1, $result->h);
+        $this->assertSame(1, $result->invert);
+    }
+
+    public function testAddNegativeResultIsNormalizedToNegative(): void
+    {
+        // Adding a smaller positive interval to a larger inverted one is a
+        // subtraction that overshoots zero and must stay canonical.
+        $inverted = ChronosInterval::instance(Chronos::parse('2020-01-03')->diff(Chronos::parse('2020-01-01')));
+        $result = ChronosInterval::create('P1D')->add($inverted);
+
+        $this->assertSame('-P1D', $result->toIso8601String());
+        $this->assertTrue($result->isNegative());
+    }
+
     public function testToDateString(): void
     {
         $interval = ChronosInterval::create('P1Y2M3DT4H5M6S');

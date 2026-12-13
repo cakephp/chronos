@@ -326,13 +326,11 @@ class ChronosInterval implements Stringable
             $values[$unit] = $left * $this->interval->{$unit} + $right * $interval->{$unit};
         }
 
-        // Only when an inverted interval is involved, express an all negative result as inverted.
+        // Express an all negative result as an inverted interval so the output is
+        // canonical (e.g. "-PT1H" rather than the invalid "PT-1H"). Mixed-sign
+        // results cannot be represented this way and are left as-is.
         $invert = 0;
-        if (
-            ($this->interval->invert || $interval->invert) &&
-            max($values) <= 0 &&
-            min($values) < 0
-        ) {
+        if (max($values) <= 0 && min($values) < 0) {
             $invert = 1;
             $values = array_map(fn(float|int $value): float|int => -$value, $values);
         }
