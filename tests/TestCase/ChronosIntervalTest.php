@@ -17,6 +17,8 @@ namespace Cake\Chronos\Test\TestCase;
 use Cake\Chronos\Chronos;
 use Cake\Chronos\ChronosInterval;
 use DateInterval;
+use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class ChronosIntervalTest extends TestCase
 {
@@ -371,14 +373,25 @@ class ChronosIntervalTest extends TestCase
         $this->assertStringStartsWith('-', $interval->toDateString());
     }
 
-    public function testToDateStringNegativeWithSeveralUnits(): void
+    public static function relativeDateStringProvider(): array
     {
-        $start = new Chronos('2020-01-02 12:30:00');
-        $end = new Chronos('2020-01-01 10:00:00');
+        return [
+            ['2020-01-01 10:00:00', '-1 day -2 hours -30 minutes'],
+            ['2020-01-02 12:30:00.000001', '1 microsecond'],
+            ['2020-01-02 12:29:59.999751', '-249 microseconds'],
+            ['2020-01-02 12:30:02.000249', '2 seconds 249 microseconds'],
+        ];
+    }
 
-        $interval = ChronosInterval::instance($start->diff($end));
-        $this->assertSame('-1 day -2 hours -30 minutes', $interval->toDateString());
-        $this->assertEquals($end, $start->modify($interval->toDateString()));
+    #[DataProvider('relativeDateStringProvider')]
+    public function testToDateStringCanBeAppliedToStart(string $target, string $expected): void
+    {
+        $start = new DateTimeImmutable('2020-01-02 12:30:00');
+        $end = new DateTimeImmutable($target);
+        $relative = ChronosInterval::instance($start->diff($end))->toDateString();
+
+        $this->assertSame($expected, $relative);
+        $this->assertEquals($end, $start->modify($relative));
     }
 
     public function testToDateStringRoundTrip(): void
