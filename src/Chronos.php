@@ -1364,7 +1364,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      */
     public function addWeekdays(int $value): static
     {
-        return $this->modify($value . ' weekdays, ' . $this->format('H:i:s'));
+        return $this->modify($value . ' weekdays, ' . $this->format('H:i:s.u'));
     }
 
     /**
