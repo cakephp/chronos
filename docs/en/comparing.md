@@ -112,7 +112,7 @@ $past = Chronos::parse('-3 days');
 $now = Chronos::now();
 
 $past->diffInDays($now);        // 3 (absolute)
-$past->diffInDays($now, false); // -3 (relative, past is negative)
+$now->diffInDays($past, false); // -3 (relative, past is negative)
 ```
 
 ### Filtered Differences
