@@ -47,18 +47,19 @@ $today = ChronosDate::today('Asia/Tokyo');
 This is useful when you need "today" in a specific timezone that differs from
 the server's timezone.
 
-## Time is Ignored
+## No Time Component
 
-Time modifications have no effect on ChronosDate:
+ChronosDate has no time component, so modifying it by a time value is not
+allowed:
 
 ```php
 $today = ChronosDate::today();
 
-// Time modifications are ignored
-$today->modify('+1 hour');  // Still the same date
-
 // Outputs just the date: '2015-12-20'
 echo $today;
+
+// Throws InvalidArgumentException: Cannot modify date objects by time values
+$today->modify('+1 hour');
 ```
 
 ## Available Methods
@@ -138,7 +139,7 @@ $date->year;       // 2015
 $date->month;      // 12
 $date->day;        // 25
 $date->dayOfWeek;  // 5 (Friday)
-$date->dayOfYear;  // 359
+$date->dayOfYear;  // 358 (0-based)
 $date->quarter;    // 4
 ```
 
