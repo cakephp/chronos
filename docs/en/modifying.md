@@ -188,8 +188,8 @@ use the elapsed time variants:
 - `addElapsedMinutes()` / `subElapsedMinutes()`
 - `addElapsedSeconds()` / `subElapsedSeconds()`
 
-These methods manipulate the Unix timestamp directly, ensuring that adding
-600 minutes always means exactly 36000 seconds of elapsed time:
+These methods preserve fractional seconds across clock changes. Adding
+600 minutes advances the instant by exactly 36,000 seconds:
 
 ```php
 // Australia/Melbourne DST ends April 5, 2026 at 3:00 AM

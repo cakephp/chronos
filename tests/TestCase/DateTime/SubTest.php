@@ -103,13 +103,14 @@ class SubTest extends TestCase
 
     public function testSubWeekdaysPositive(): void
     {
-        $dt = Chronos::create(2012, 1, 4, 13, 2, 1)->subWeekdays(9);
+        $dt = Chronos::create(2012, 1, 4, 13, 2, 1, 123456)->subWeekdays(9);
         $this->assertSame(22, $dt->day);
 
         // Test for https://bugs.php.net/bug.php?id=54909
         $this->assertSame(13, $dt->hour);
         $this->assertSame(2, $dt->minute);
         $this->assertSame(1, $dt->second);
+        $this->assertSame(123456, $dt->microsecond);
     }
 
     public function testSubWeekdaysZero(): void

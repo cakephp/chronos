@@ -17,6 +17,8 @@ namespace Cake\Chronos\Test\TestCase;
 use Cake\Chronos\Chronos;
 use Cake\Chronos\ChronosInterval;
 use DateInterval;
+use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class ChronosIntervalTest extends TestCase
 {
@@ -193,6 +195,17 @@ class ChronosIntervalTest extends TestCase
         $this->assertSame('PT1.123456S', $interval->toIso8601String());
     }
 
+    public function testWithMicrosecondsFromDiff(): void
+    {
+        $start = new Chronos('2020-01-01 00:00:00');
+
+        $interval = ChronosInterval::instance($start->diff(new Chronos('2020-01-01 00:00:01.000249')));
+        $this->assertSame('PT1.000249S', $interval->toIso8601String());
+
+        $interval = ChronosInterval::instance($start->diff(new Chronos('2020-01-01 00:00:01.0157')));
+        $this->assertSame('PT1.0157S', $interval->toIso8601String());
+    }
+
     public function testCreateFromDateString(): void
     {
         $interval = ChronosInterval::createFromDateString('1 year + 2 months');
@@ -268,6 +281,64 @@ class ChronosIntervalTest extends TestCase
         $this->assertSame(3, $result->d);
     }
 
+    public function testAddInvertedInterval(): void
+    {
+        $inverted = ChronosInterval::instance(Chronos::parse('2020-01-02')->diff(Chronos::parse('2020-01-01')));
+        $this->assertTrue($inverted->isNegative());
+
+        $result = ChronosInterval::create('P3D')->add($inverted);
+        $this->assertSame('P2D', (string)$result);
+
+        $result = $inverted->add(ChronosInterval::create('P1D'));
+        $this->assertSame('PT0S', (string)$result);
+
+        $result = $inverted->add(ChronosInterval::create('P1DT2H'));
+        $this->assertSame('PT2H', (string)$result);
+
+        $result = $inverted->add($inverted);
+        $this->assertSame('-P2D', (string)$result);
+        $this->assertTrue($result->isNegative());
+    }
+
+    public function testSubInvertedInterval(): void
+    {
+        $inverted = ChronosInterval::instance(Chronos::parse('2020-01-02')->diff(Chronos::parse('2020-01-01')));
+
+        $result = ChronosInterval::create('P1D')->sub($inverted);
+        $this->assertSame('P2D', (string)$result);
+
+        $result = $inverted->sub(ChronosInterval::create('P1D'));
+        $this->assertSame('-P2D', (string)$result);
+        $this->assertTrue($result->isNegative());
+
+        $result = $inverted->sub($inverted);
+        $this->assertSame('PT0S', (string)$result);
+    }
+
+    public function testSubLargerIntervalIsNormalizedToNegative(): void
+    {
+        // Subtracting a larger interval from a smaller one must yield a
+        // canonical inverted interval, not an invalid spec such as "PT-1H".
+        $result = ChronosInterval::createFromValues(hours: 2)
+            ->sub(ChronosInterval::createFromValues(hours: 3));
+
+        $this->assertSame('-PT1H', $result->toIso8601String());
+        $this->assertTrue($result->isNegative());
+        $this->assertSame(1, $result->h);
+        $this->assertSame(1, $result->invert);
+    }
+
+    public function testAddNegativeResultIsNormalizedToNegative(): void
+    {
+        // Adding a smaller positive interval to a larger inverted one is a
+        // subtraction that overshoots zero and must stay canonical.
+        $inverted = ChronosInterval::instance(Chronos::parse('2020-01-03')->diff(Chronos::parse('2020-01-01')));
+        $result = ChronosInterval::create('P1D')->add($inverted);
+
+        $this->assertSame('-P1D', $result->toIso8601String());
+        $this->assertTrue($result->isNegative());
+    }
+
     public function testToDateString(): void
     {
         $interval = ChronosInterval::create('P1Y2M3DT4H5M6S');
@@ -300,6 +371,27 @@ class ChronosIntervalTest extends TestCase
 
         $interval = ChronosInterval::instance($diff);
         $this->assertStringStartsWith('-', $interval->toDateString());
+    }
+
+    public static function relativeDateStringProvider(): array
+    {
+        return [
+            ['2020-01-01 10:00:00', '-1 day -2 hours -30 minutes'],
+            ['2020-01-02 12:30:00.000001', '1 microsecond'],
+            ['2020-01-02 12:29:59.999751', '-249 microseconds'],
+            ['2020-01-02 12:30:02.000249', '2 seconds 249 microseconds'],
+        ];
+    }
+
+    #[DataProvider('relativeDateStringProvider')]
+    public function testToDateStringCanBeAppliedToStart(string $target, string $expected): void
+    {
+        $start = new DateTimeImmutable('2020-01-02 12:30:00');
+        $end = new DateTimeImmutable($target);
+        $relative = ChronosInterval::instance($start->diff($end))->toDateString();
+
+        $this->assertSame($expected, $relative);
+        $this->assertEquals($end, $start->modify($relative));
     }
 
     public function testToDateStringRoundTrip(): void

@@ -87,27 +87,21 @@ public function testChristmasDiscount(): void
 }
 ```
 
-The callback can also accept the test time as a parameter:
-
-```php
-Chronos::withTestNow('2015-12-25', function (Chronos $now) {
-    echo $now->format('Y-m-d'); // 2015-12-25
-});
-```
-
 ## ChronosDate Test Time
 
-`ChronosDate` has its own separate test time:
+`ChronosDate` does not have its own test time. It uses the test time set on
+`Chronos`:
 
 ```php
+use Cake\Chronos\Chronos;
 use Cake\Chronos\ChronosDate;
 
-ChronosDate::setTestNow(ChronosDate::parse('2015-12-25'));
+Chronos::setTestNow('2015-12-25 10:00:00');
 
 $today = ChronosDate::today(); // 2015-12-25
 
 // Reset
-ChronosDate::setTestNow();
+Chronos::setTestNow();
 ```
 
 ## Test Suite Setup
