@@ -3,10 +3,6 @@ name: CI
 on:
   push:
     branches:
-      - 2.x
-      - 2.next
-      - 3.x
-      - 3.next
       - 4.x
   pull_request:
     branches:
@@ -18,9 +14,9 @@ permissions:
 
 jobs:
   testsuite:
-    uses: cakephp/.github/.github/workflows/testsuite-without-db.yml@5.x
+    uses: cakephp/.github/.github/workflows/testsuite-without-db.yml@6.x
     secrets: inherit
 
   cs-stan:
-    uses: cakephp/.github/.github/workflows/cs-stan.yml@5.x
+    uses: cakephp/.github/.github/workflows/cs-stan.yml@6.x
     secrets: inherit
