@@ -86,5 +86,5 @@ All factory methods accept a timezone parameter:
 // Create with specific timezone
 $date = Chronos::now('Asia/Tokyo');
 $date = Chronos::today('Europe/London');
-$date = Chronos::create(2015, 12, 25, 14, 30, 0, 'America/New_York');
+$date = Chronos::create(2015, 12, 25, 14, 30, 0, timezone: 'America/New_York');
 ```

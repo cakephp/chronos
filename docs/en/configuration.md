@@ -100,14 +100,15 @@ echo $date->diffForHumans();  // Localized output
 You can implement `DifferenceFormatterInterface` for custom formatting:
 
 ```php
+use Cake\Chronos\ChronosDate;
 use Cake\Chronos\DifferenceFormatterInterface;
 use DateTimeInterface;
 
 class MyFormatter implements DifferenceFormatterInterface
 {
     public function diffForHumans(
-        DateTimeInterface $date,
-        ?DateTimeInterface $other = null,
+        ChronosDate|DateTimeInterface $first,
+        ChronosDate|DateTimeInterface|null $second = null,
         bool $absolute = false
     ): string {
         // Your custom implementation
