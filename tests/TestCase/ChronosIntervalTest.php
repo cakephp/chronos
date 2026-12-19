@@ -216,10 +216,10 @@ class ChronosIntervalTest extends TestCase
     {
         $start = new Chronos('2020-01-01 00:00:00');
 
-        $interval = ChronosInterval::instance($start->diff(new Chronos('2020-01-01 00:00:01.000249')));
+        $interval = ChronosInterval::instance($start->diff(new Chronos('2020-01-01 00:00:01.000249'))->toNative());
         $this->assertSame('PT1.000249S', $interval->toIso8601String());
 
-        $interval = ChronosInterval::instance($start->diff(new Chronos('2020-01-01 00:00:01.0157')));
+        $interval = ChronosInterval::instance($start->diff(new Chronos('2020-01-01 00:00:01.0157'))->toNative());
         $this->assertSame('PT1.0157S', $interval->toIso8601String());
     }
 
@@ -300,7 +300,7 @@ class ChronosIntervalTest extends TestCase
 
     public function testAddInvertedInterval(): void
     {
-        $inverted = ChronosInterval::instance(Chronos::parse('2020-01-02')->diff(Chronos::parse('2020-01-01')));
+        $inverted = ChronosInterval::instance(Chronos::parse('2020-01-02')->diff(Chronos::parse('2020-01-01'))->toNative());
         $this->assertTrue($inverted->isNegative());
 
         $result = ChronosInterval::create('P3D')->add($inverted);
@@ -319,7 +319,7 @@ class ChronosIntervalTest extends TestCase
 
     public function testSubInvertedInterval(): void
     {
-        $inverted = ChronosInterval::instance(Chronos::parse('2020-01-02')->diff(Chronos::parse('2020-01-01')));
+        $inverted = ChronosInterval::instance(Chronos::parse('2020-01-02')->diff(Chronos::parse('2020-01-01'))->toNative());
 
         $result = ChronosInterval::create('P1D')->sub($inverted);
         $this->assertSame('P2D', (string)$result);
@@ -349,7 +349,7 @@ class ChronosIntervalTest extends TestCase
     {
         // Adding a smaller positive interval to a larger inverted one is a
         // subtraction that overshoots zero and must stay canonical.
-        $inverted = ChronosInterval::instance(Chronos::parse('2020-01-03')->diff(Chronos::parse('2020-01-01')));
+        $inverted = ChronosInterval::instance(Chronos::parse('2020-01-03')->diff(Chronos::parse('2020-01-01'))->toNative());
         $result = ChronosInterval::create('P1D')->add($inverted);
 
         $this->assertSame('-P1D', $result->toIso8601String());
