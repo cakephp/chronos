@@ -1474,7 +1474,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Add hours to the instance using elapsed time.
      *
      * Unlike `addHours()` which uses wall clock time, this method
-     * adds actual elapsed time by manipulating the Unix timestamp.
+     * adds actual elapsed time.
      * This is important when working across DST transitions where
      * wall clock time and elapsed time differ.
      *
@@ -1483,7 +1483,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      */
     public function addElapsedHours(int $value): static
     {
-        return $this->setTimestamp($this->getTimestamp() + ($value * 3600));
+        return $this->addElapsedSeconds($value * 3600);
     }
 
     /**
@@ -1502,7 +1502,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Add minutes to the instance using elapsed time.
      *
      * Unlike `addMinutes()` which uses wall clock time, this method
-     * adds actual elapsed time by manipulating the Unix timestamp.
+     * adds actual elapsed time.
      * This is important when working across DST transitions where
      * wall clock time and elapsed time differ.
      *
@@ -1511,7 +1511,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      */
     public function addElapsedMinutes(int $value): static
     {
-        return $this->setTimestamp($this->getTimestamp() + ($value * 60));
+        return $this->addElapsedSeconds($value * 60);
     }
 
     /**
@@ -1530,7 +1530,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Add seconds to the instance using elapsed time.
      *
      * Unlike `addSeconds()` which uses wall clock time, this method
-     * adds actual elapsed time by manipulating the Unix timestamp.
+     * adds actual elapsed time.
      * This is important when working across DST transitions where
      * wall clock time and elapsed time differ.
      *
@@ -1539,7 +1539,10 @@ class Chronos extends DateTimeImmutable implements Stringable
      */
     public function addElapsedSeconds(int $value): static
     {
-        return $this->setTimestamp($this->getTimestamp() + $value);
+        $interval = new DateInterval('PT0S');
+        $interval->s = $value;
+
+        return $this->add($interval);
     }
 
     /**
