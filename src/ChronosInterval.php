@@ -409,7 +409,6 @@ class ChronosInterval implements Stringable
      * Allow read access to DateInterval properties.
      *
      * @param string $name Property name.
-     * @return mixed
      */
     public function __get(string $name): mixed
     {
