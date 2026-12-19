@@ -63,8 +63,6 @@ class ChronosTime implements Stringable
      *
      * The widened type allows subclasses to use IntlDateFormatter constants
      * while maintaining backward compatibility.
-     *
-     * @var array|string|int
      */
     protected static array|string|int $toStringFormat = self::DEFAULT_TO_STRING_FORMAT;
 
