@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<files psalm-version="7.45.2@50371b8af98feded6fade1a1be5d6f9e7f89db8c">
+  <file src="src/Chronos.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$object]]></code>
+      <code><![CDATA[$options]]></code>
+      <code><![CDATA[$timezone]]></code>
+      <code><![CDATA[static::$relativePattern]]></code>
+    </ArgumentTypeCoercion>
+    <InvalidOperand>
+      <code><![CDATA[$this->diffInSeconds($other, $absolute)
+            / Chronos::SECONDS_PER_MINUTE
+            / Chronos::MINUTES_PER_HOUR]]></code>
+      <code><![CDATA[$this->getOffset() / Chronos::SECONDS_PER_MINUTE / Chronos::MINUTES_PER_HOUR]]></code>
+      <code><![CDATA[$timestamp]]></code>
+    </InvalidOperand>
+    <ParamNameMismatch>
+      <code><![CDATA[$hours]]></code>
+      <code><![CDATA[$microseconds]]></code>
+      <code><![CDATA[$minutes]]></code>
+      <code><![CDATA[$seconds]]></code>
+      <code><![CDATA[$target]]></code>
+      <code><![CDATA[$target]]></code>
+      <code><![CDATA[$time]]></code>
+      <code><![CDATA[$value]]></code>
+    </ParamNameMismatch>
+  </file>
+  <file src="src/ChronosDate.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$options]]></code>
+      <code><![CDATA[$timezone]]></code>
+      <code><![CDATA[$timezone]]></code>
+    </ArgumentTypeCoercion>
+    <PossiblyUnusedReturnValue>
+      <code><![CDATA[string|float|int|bool]]></code>
+    </PossiblyUnusedReturnValue>
+  </file>
+  <file src="src/ChronosDatePeriod.php">
+    <InvalidNullableReturnType>
+      <code><![CDATA[int]]></code>
+    </InvalidNullableReturnType>
+    <InvalidOperand>
+      <code><![CDATA[$interval->f * 1_000_000]]></code>
+    </InvalidOperand>
+    <NullableReturnStatement>
+      <code><![CDATA[$this->iterator->key()]]></code>
+    </NullableReturnStatement>
+    <PossiblyNullArgument>
+      <code><![CDATA[$this->iterator->current()]]></code>
+    </PossiblyNullArgument>
+    <UnnecessaryVarAnnotation>
+      <code><![CDATA[\Iterator<int, \DateTimeInterface>]]></code>
+    </UnnecessaryVarAnnotation>
+  </file>
+  <file src="src/ChronosInterval.php">
+    <InvalidOperand>
+      <code><![CDATA[$left * $this->interval->{$unit}]]></code>
+      <code><![CDATA[$right * $interval->{$unit}]]></code>
+      <code><![CDATA[$this->interval->f * 1000000]]></code>
+    </InvalidOperand>
+  </file>
+  <file src="src/ChronosPeriod.php">
+    <InvalidNullableReturnType>
+      <code><![CDATA[int]]></code>
+    </InvalidNullableReturnType>
+    <InvalidOperand>
+      <code><![CDATA[$interval->f * 1_000_000]]></code>
+    </InvalidOperand>
+    <NullableReturnStatement>
+      <code><![CDATA[$this->iterator->key()]]></code>
+    </NullableReturnStatement>
+    <UnnecessaryVarAnnotation>
+      <code><![CDATA[\Iterator<int, \DateTimeInterface>]]></code>
+    </UnnecessaryVarAnnotation>
+  </file>
+  <file src="src/ChronosTime.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$timezone]]></code>
+    </ArgumentTypeCoercion>
+    <InvalidDocblock>
+      <code><![CDATA[protected static function mod(int $a, int $b): int]]></code>
+    </InvalidDocblock>
+  </file>
+  <file src="src/DifferenceFormatter.php">
+    <PossiblyInvalidArgument>
+      <code><![CDATA[$second]]></code>
+      <code><![CDATA[$second]]></code>
+    </PossiblyInvalidArgument>
+  </file>
+  <file src="src/Translator.php">
+    <InvalidReturnStatement>
+      <code><![CDATA[str_replace($varKeys, $vars, static::$strings[$key])]]></code>
+    </InvalidReturnStatement>
+    <InvalidReturnType>
+      <code><![CDATA[string]]></code>
+    </InvalidReturnType>
+  </file>
+</files>
