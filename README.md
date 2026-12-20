@@ -88,7 +88,7 @@ $time = new ChronosTime('14:30:00');
 echo $time->format('g:i A'); // 2:30 PM
 
 // Create from components
-$time = ChronosTime::create(14, 30, 0);
+$time = ChronosTime::midnight()->setTime(14, 30, 0);
 
 // Arithmetic
 $later = $time->addHours(2)->addMinutes(15);

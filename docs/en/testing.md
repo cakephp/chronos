@@ -112,7 +112,6 @@ for all tests:
 ```php
 // In tests/bootstrap.php
 Chronos::setTestNow(Chronos::now());
-ChronosDate::setTestNow(ChronosDate::today());
 ```
 
 Or use the scoped version in individual test methods or setUp/tearDown:
