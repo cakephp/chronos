@@ -7,6 +7,9 @@
       <code><![CDATA[$timezone]]></code>
       <code><![CDATA[static::$relativePattern]]></code>
     </ArgumentTypeCoercion>
+    <ImplementedReturnTypeMismatch>
+      <code><![CDATA[\Cake\Chronos\ChronosInterval]]></code>
+    </ImplementedReturnTypeMismatch>
     <InvalidOperand>
       <code><![CDATA[$this->diffInSeconds($other, $absolute)
             / Chronos::SECONDS_PER_MINUTE
