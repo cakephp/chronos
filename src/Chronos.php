@@ -752,6 +752,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      */
     public static function createFromTimestamp(float|int $timestamp, DateTimeZone|string|null $timezone = null): static
     {
+        /** @psalm-suppress UndefinedMethod Only called on PHP 8.4+ */
         $instance = PHP_VERSION_ID >= 80400 ? parent::createFromTimestamp($timestamp) : new static('@' . $timestamp);
 
         return $timezone ? $instance->setTimezone($timezone) : $instance;
