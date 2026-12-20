@@ -14,7 +14,7 @@ $now = ChronosTime::now();
 
 // Parse from string
 $time = ChronosTime::parse('14:30:00');
-$time = ChronosTime::parse('2:30 PM');
+$time = ChronosTime::parse('14:30');
 
 // From a Chronos or DateTimeInterface
 $chronos = new Chronos('2015-12-25 14:30:00');
