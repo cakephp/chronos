@@ -40,8 +40,7 @@ class ClockFactory implements ClockInterface
      */
     public function __construct(
         private readonly DateTimeZone|string|null $timezone = null,
-    )
-    {
+    ) {
     }
 
     /**

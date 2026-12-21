@@ -344,9 +344,9 @@ class ChronosInterval implements Stringable
      * @param \DateInterval|\Cake\Chronos\ChronosInterval $interval The other interval.
      * @param int $direction 1 to add the other interval, -1 to subtract it.
      */
-    protected function combine(DateInterval|ChronosInterval $interval, int $direction): static
+    protected function combine(DateInterval|self $interval, int $direction): static
     {
-        if ($interval instanceof ChronosInterval) {
+        if ($interval instanceof self) {
             $interval = $interval->toNative();
         }
 
