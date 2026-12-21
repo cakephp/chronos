@@ -30,33 +30,6 @@ use Stringable;
  * Adds a number of convenience APIs methods and the ability
  * to easily convert into a mutable object.
  *
- * @property-read int $year
- * @property-read int $yearIso
- * @property-read int<1, 12> $month
- * @property-read int<1, 31> $day
- * @property-read int<0, 23> $hour
- * @property-read int<0, 59> $minute
- * @property-read int<0, 59> $second
- * @property-read int<0, 999999> $micro
- * @property-read int<0, 999999> $microsecond
- * @property-read int $timestamp seconds since the Unix Epoch
- * @property-read \DateTimeZone $timezone the current timezone
- * @property-read \DateTimeZone $tz alias of timezone
- * @property-read int<1, 7> $dayOfWeek 1 (for Monday) through 7 (for Sunday)
- * @property-read int<0, 365> $dayOfYear 0 through 365
- * @property-read int<1, 5> $weekOfMonth 1 through 5
- * @property-read int<1, 53> $weekOfYear ISO-8601 week number of year, weeks starting on Monday
- * @property-read int<1, 31> $daysInMonth number of days in the given month
- * @property-read int $age does a diffInYears() with default parameters
- * @property-read int<1, 4> $quarter the quarter of this instance, 1 - 4
- * @property-read int<1, 2> $half the half of the year, with 1 for months Jan...Jun and 2 for Jul...Dec.
- * @property-read int $offset the timezone offset in seconds from UTC
- * @property-read int $offsetHours the timezone offset in hours from UTC
- * @property-read bool $dst daylight savings time indicator, true if DST, false otherwise
- * @property-read bool $local checks if the timezone is local, true if local, false otherwise
- * @property-read bool $utc checks if the timezone is UTC, true if UTC, false otherwise
- * @property-read string $timezoneName
- * @property-read string $tzName
  * @immutable
  * @phpstan-consistent-constructor
  */
@@ -218,6 +191,173 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @var array{warning_count: int, warnings: array<int, string>, error_count: int, errors: array<int, string>}|false
      */
     protected static array|false $lastErrors = false;
+
+    // PHPCS sniffs do not support property hooks yet.
+    // phpcs:disable PSR2.Classes.PropertyDeclaration,Squiz.Scope.MemberVarScope
+    public int $year {
+        get => (int)$this->format('Y');
+    }
+
+    public int $yearIso {
+        get => (int)$this->format('o');
+    }
+
+    public int $month {
+        get => (int)$this->format('n');
+    }
+
+    public int $day {
+        get => (int)$this->format('j');
+    }
+
+    public int $hour {
+        get => (int)$this->format('G');
+    }
+
+    public int $minute {
+        get => (int)$this->format('i');
+    }
+
+    public int $second {
+        get => (int)$this->format('s');
+    }
+
+    /**
+     * Microseconds
+     */
+    public int $micro {
+        get => (int)$this->format('u');
+    }
+
+    /**
+     * Microseconds
+     */
+    public int $microsecond {
+        get => (int)$this->format('u');
+    }
+
+    /**
+     * Seconds since the Unix Epoch
+     */
+    public int $timestamp {
+        get => (int)$this->format('U');
+    }
+
+    public DateTimeZone $timezone {
+        get => $this->getTimezone();
+    }
+
+    /**
+     * Alias of timezone
+     */
+    public DateTimeZone $tz {
+        get => $this->getTimezone();
+    }
+
+    /**
+     * 1 (for Monday) through 7 (for Sunday)
+     */
+    public int $dayOfWeek {
+        get => (int)$this->format('N');
+    }
+
+    public string $dayOfWeekName {
+        get => $this->format('l');
+    }
+
+    /**
+     * Day of year, 0 through 365
+     */
+    public int $dayOfYear {
+        get => (int)$this->format('z');
+    }
+
+    /**
+     * Week of month, 1 through 5
+     */
+    public int $weekOfMonth {
+        get => (int)ceil($this->day / self::DAYS_PER_WEEK);
+    }
+
+    /**
+     * ISO-8601 week number of year, weeks starting on Monday
+     */
+    public int $weekOfYear {
+        get => (int)$this->format('W');
+    }
+
+    public int $daysInMonth {
+        get => (int)$this->format('t');
+    }
+
+    /**
+     * Does a diffInYears() with default parameters
+     */
+    public int $age {
+        get => $this->diffInYears();
+    }
+
+    /**
+     * The quarter of this instance, 1 - 4
+     */
+    public int $quarter {
+        get => (int)ceil($this->month / 3);
+    }
+
+    /**
+     * The half of the year, with 1 for months Jan...Jun and 2 for Jul...Dec.
+     */
+    public int $half {
+        get => $this->month <= 6 ? 1 : 2;
+    }
+
+    /**
+     * The timezone offset in seconds from UTC
+     */
+    public int $offset {
+        get => $this->getOffset();
+    }
+
+    /**
+     * The timezone offset in hours from UTC
+     */
+    public int|float $offsetHours {
+        get => $this->getOffset() / (self::SECONDS_PER_MINUTE * self::MINUTES_PER_HOUR);
+    }
+
+    /**
+     * Daylight savings time indicator, true if DST, false otherwise
+     */
+    public bool $dst {
+        get => $this->format('I') === '1';
+    }
+
+    /**
+     * Checks if the timezone is local, true if local, false otherwise
+     */
+    public bool $local {
+        get => $this->offset === $this->setTimezone(date_default_timezone_get())->offset;
+    }
+
+    /**
+     * Checks if the timezone is UTC, true if UTC, false otherwise
+     */
+    public bool $utc {
+        get => $this->offset === 0;
+    }
+
+    public string $timezoneName {
+        get => $this->getTimezone()->getName();
+    }
+
+    /**
+     * Timezone name alias
+     */
+    public string $tzName {
+        get => $this->getTimezone()->getName();
+    }
+
+    // phpcs:enable
 
     /**
      * Create a new Chronos instance.
@@ -2733,67 +2873,6 @@ class Chronos extends DateTimeImmutable implements Stringable
             'microsecond' => $this->microsecond,
             'timezone' => $this->timezone->getName(),
         ];
-    }
-
-    /**
-     * Get a part of the object
-     *
-     * @param string $name The property name to read.
-     * @return \DateTimeZone|string|float|int|bool The property value.
-     * @throws \InvalidArgumentException
-     */
-    public function __get(string $name): string|float|int|bool|DateTimeZone
-    {
-        static $formats = [
-            'year' => 'Y',
-            'yearIso' => 'o',
-            'month' => 'n',
-            'day' => 'j',
-            'hour' => 'G',
-            'minute' => 'i',
-            'second' => 's',
-            'micro' => 'u',
-            'microsecond' => 'u',
-            'dayOfWeek' => 'N',
-            'dayOfYear' => 'z',
-            'weekOfYear' => 'W',
-            'daysInMonth' => 't',
-            'timestamp' => 'U',
-        ];
-
-        return match (true) {
-            isset($formats[$name]) => (int)$this->format($formats[$name]),
-            $name === 'dayOfWeekName' => $this->format('l'),
-            $name === 'weekOfMonth' => (int)ceil($this->day / self::DAYS_PER_WEEK),
-            $name === 'age' => $this->diffInYears(),
-            $name === 'quarter' => (int)ceil($this->month / 3),
-            $name === 'half' => $this->month <= 6 ? 1 : 2,
-            $name === 'offset' => $this->getOffset(),
-            $name === 'offsetHours' => $this->getOffset() / (self::SECONDS_PER_MINUTE * self::MINUTES_PER_HOUR),
-            $name === 'dst' => $this->format('I') === '1',
-            $name === 'local' => $this->offset === $this->setTimezone(date_default_timezone_get())->offset,
-            $name === 'utc' => $this->offset === 0,
-            $name === 'timezone' || $name === 'tz' => $this->getTimezone(),
-            $name === 'timezoneName' || $name === 'tzName' => $this->getTimezone()->getName(),
-            default => throw new InvalidArgumentException(sprintf('Unknown getter `%s`', $name)),
-        };
-    }
-
-    /**
-     * Check if an attribute exists on the object
-     *
-     * @param string $name The property name to check.
-     * @return bool Whether the property exists.
-     */
-    public function __isset(string $name): bool
-    {
-        try {
-            $this->__get($name);
-        } catch (InvalidArgumentException) {
-            return false;
-        }
-
-        return true;
     }
 
     /**

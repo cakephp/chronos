@@ -17,18 +17,10 @@ namespace Cake\Chronos\Test\TestCase\DateTime;
 
 use Cake\Chronos\Chronos;
 use Cake\Chronos\Test\TestCase\TestCase;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\TestWith;
 
 class GettersTest extends TestCase
 {
-    public function testGettersThrowExceptionOnUnknownGetter(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        Chronos::create(1234, 5, 6, 7, 8, 9)->sdfsdfss;
-    }
-
     public function testYearGetter(): void
     {
         $d = Chronos::create(1234, 5, 6, 7, 8, 9);
@@ -324,14 +316,6 @@ class GettersTest extends TestCase
     {
         $dt = Chronos::createFromDate(2000, 1, 1, 'America/Toronto');
         $this->assertSame('America/Toronto', $dt->tzName);
-    }
-
-    public function testInvalidGetter(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        $d = Chronos::now();
-        $d->doesNotExit;
     }
 
     public function testToArray(): void
