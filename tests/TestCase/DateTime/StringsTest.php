@@ -168,8 +168,6 @@ class StringsTest extends TestCase
 
     /**
      * Provides values and expectations for the toQuarter method
-     *
-     * @return array
      */
     public static function toQuarterProvider(): array
     {
@@ -182,8 +180,6 @@ class StringsTest extends TestCase
 
     /**
      * testToQuarter method
-     *
-     * @return void
      */
     #[DataProvider('toQuarterProvider')]
     public function testToQuarter(string $date, int $expected): void
@@ -209,8 +205,6 @@ class StringsTest extends TestCase
 
     /**
      * Provides values and expectations for the toWeek method
-     *
-     * @return array
      */
     public static function toWeekProvider(): array
     {
@@ -224,8 +218,6 @@ class StringsTest extends TestCase
 
     /**
      * testToWeek method
-     *
-     * @return void
      */
     #[DataProvider('toWeekProvider')]
     public function testToWeek(string $date, int $expected): void

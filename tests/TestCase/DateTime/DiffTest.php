@@ -585,9 +585,6 @@ class DiffTest extends TestCase
         ];
     }
 
-    /**
-     * @return void
-     */
     #[DataProvider('diffForHumansProvider')]
     public function testDiffForHumansRelative(Chronos $now, Chronos $date, string $expected): void
     {
@@ -627,7 +624,7 @@ class DiffTest extends TestCase
     public function testDiffFormatterSameObject(): void
     {
         $formatter = Chronos::diffFormatter();
-        $this->assertInstanceOf('Cake\Chronos\DifferenceFormatter', $formatter);
+        $this->assertInstanceOf(DifferenceFormatter::class, $formatter);
 
         $second = Chronos::diffFormatter();
         $this->assertSame($second, $formatter, 'Same object returned on multiple calls');

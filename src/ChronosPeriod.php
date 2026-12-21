@@ -75,33 +75,21 @@ class ChronosPeriod implements Iterator
         return new Chronos($this->iterator->current());
     }
 
-    /**
-     * @return int
-     */
     public function key(): int
     {
         return $this->iterator->key();
     }
 
-    /**
-     * @return void
-     */
     public function next(): void
     {
         $this->iterator->next();
     }
 
-    /**
-     * @return void
-     */
     public function rewind(): void
     {
         $this->iterator->rewind();
     }
 
-    /**
-     * @return bool
-     */
     public function valid(): bool
     {
         return $this->iterator->valid();
