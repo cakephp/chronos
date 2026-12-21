@@ -20,6 +20,17 @@ use Cake\Chronos\Test\TestCase\TestCase;
 
 class ElapsedTimeAddTest extends TestCase
 {
+    public function testElapsedTimeKeepsMicrosecondsAcrossRepeatedHour(): void
+    {
+        $time = Chronos::parse('2024-11-03T01:59:59.123456-04:00')->setTimezone('America/New_York');
+
+        $this->assertSame('01:00:00.123456-05:00', $time->addElapsedSeconds(1)->format('H:i:s.uP'));
+        $this->assertSame('01:00:59.123456-05:00', $time->addElapsedMinutes(1)->format('H:i:s.uP'));
+        $later = $time->addElapsedHours(1);
+        $this->assertSame('01:59:59.123456-05:00', $later->format('H:i:s.uP'));
+        $this->assertEquals($time, $later->subElapsedHours(1));
+    }
+
     public function testAddElapsedSeconds(): void
     {
         $time = Chronos::parse('2024-01-15 12:00:00', 'UTC');

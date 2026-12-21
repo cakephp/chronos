@@ -1,19 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.16.0@708bf98874d359acbdcedb84f8624e9ec215867d">
+<files psalm-version="7.46.0@69850554cd4efebc0a06623f867636578b9e2982">
   <file src="src/Chronos.php">
-    <FalsableReturnStatement>
-      <code><![CDATA[parent::modify($modifier)]]></code>
-    </FalsableReturnStatement>
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$object]]></code>
+      <code><![CDATA[$options]]></code>
+      <code><![CDATA[$timezone]]></code>
+      <code><![CDATA[static::$relativePattern]]></code>
+    </ArgumentTypeCoercion>
     <ImplementedReturnTypeMismatch>
       <code><![CDATA[\Cake\Chronos\ChronosInterval]]></code>
     </ImplementedReturnTypeMismatch>
-    <InaccessibleProperty>
-      <code><![CDATA[$instance->f]]></code>
-    </InaccessibleProperty>
-    <MethodSignatureMismatch>
+  </file>
+  <file src="src/ChronosDate.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$options]]></code>
       <code><![CDATA[$timezone]]></code>
       <code><![CDATA[$timezone]]></code>
-    </MethodSignatureMismatch>
+    </ArgumentTypeCoercion>
+    <PossiblyUnusedReturnValue>
+      <code><![CDATA[string|float|int|bool]]></code>
+    </PossiblyUnusedReturnValue>
   </file>
   <file src="src/ChronosDatePeriod.php">
     <InvalidNullableReturnType>
@@ -22,24 +28,18 @@
     <NullableReturnStatement>
       <code><![CDATA[$this->iterator->key()]]></code>
     </NullableReturnStatement>
+    <PossiblyNullArgument>
+      <code><![CDATA[$this->iterator->current()]]></code>
+    </PossiblyNullArgument>
+    <UnnecessaryVarAnnotation>
+      <code><![CDATA[\Iterator<int, \DateTimeInterface>]]></code>
+    </UnnecessaryVarAnnotation>
   </file>
   <file src="src/ChronosInterval.php">
-    <InaccessibleProperty>
-      <code><![CDATA[$result->d]]></code>
-      <code><![CDATA[$result->d]]></code>
-      <code><![CDATA[$result->f]]></code>
-      <code><![CDATA[$result->f]]></code>
-      <code><![CDATA[$result->h]]></code>
-      <code><![CDATA[$result->h]]></code>
-      <code><![CDATA[$result->i]]></code>
-      <code><![CDATA[$result->i]]></code>
-      <code><![CDATA[$result->m]]></code>
-      <code><![CDATA[$result->m]]></code>
-      <code><![CDATA[$result->s]]></code>
-      <code><![CDATA[$result->s]]></code>
-      <code><![CDATA[$result->y]]></code>
-      <code><![CDATA[$result->y]]></code>
-    </InaccessibleProperty>
+    <InvalidOperand>
+      <code><![CDATA[$left * $this->interval->{$unit}]]></code>
+      <code><![CDATA[$right * $interval->{$unit}]]></code>
+    </InvalidOperand>
   </file>
   <file src="src/ChronosPeriod.php">
     <InvalidNullableReturnType>
@@ -48,5 +48,24 @@
     <NullableReturnStatement>
       <code><![CDATA[$this->iterator->key()]]></code>
     </NullableReturnStatement>
+    <UnnecessaryVarAnnotation>
+      <code><![CDATA[\Iterator<int, \DateTimeInterface>]]></code>
+    </UnnecessaryVarAnnotation>
+  </file>
+  <file src="src/ChronosTime.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$timezone]]></code>
+    </ArgumentTypeCoercion>
+  </file>
+  <file src="src/DifferenceFormatter.php">
+    <PossiblyInvalidArgument>
+      <code><![CDATA[$second]]></code>
+      <code><![CDATA[$second]]></code>
+    </PossiblyInvalidArgument>
+  </file>
+  <file src="src/FormattingTrait.php">
+    <MoreSpecificReturnType>
+      <code><![CDATA[int<1, 4>]]></code>
+    </MoreSpecificReturnType>
   </file>
 </files>

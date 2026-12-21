@@ -3,6 +3,9 @@ includes:
 
 parameters:
 	level: 8
+	phpVersion:
+		min: 80500
+		max: 80599
 	treatPhpDocTypesAsCertain: false
 	bootstrapFiles:
 		- tests/bootstrap.php
