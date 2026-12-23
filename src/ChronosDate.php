@@ -734,7 +734,7 @@ class ChronosDate implements Stringable
     {
         $year = $this->year - $this->year % Chronos::YEARS_PER_DECADE;
 
-        return $this->modify('first day of january ' . $year);
+        return $this->modify(sprintf('first day of january %04d', $year));
     }
 
     /**
@@ -746,7 +746,7 @@ class ChronosDate implements Stringable
     {
         $year = $this->year - $this->year % Chronos::YEARS_PER_DECADE + Chronos::YEARS_PER_DECADE - 1;
 
-        return $this->modify('last day of december ' . $year);
+        return $this->modify(sprintf('last day of december %04d', $year));
     }
 
     /**
@@ -760,7 +760,7 @@ class ChronosDate implements Stringable
             ->year($this->year - 1 - ($this->year - 1) % Chronos::YEARS_PER_CENTURY + 1)
             ->year;
 
-        return $this->modify('first day of january ' . $year);
+        return $this->modify(sprintf('first day of january %04d', $year));
     }
 
     /**
@@ -779,7 +779,7 @@ class ChronosDate implements Stringable
             ->year($y)
             ->year;
 
-        return $this->modify('last day of december ' . $year);
+        return $this->modify(sprintf('last day of december %04d', $year));
     }
 
     /**

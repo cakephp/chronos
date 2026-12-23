@@ -210,4 +210,28 @@ class StartEndOfTest extends TestCase
         $dt = ChronosDate::create(2100, 12, 31)->endOfCentury();
         $this->assertDateTime($dt, 2100, 12, 31);
     }
+
+    public function testStartOfDecadeFromYearBelowThousand(): void
+    {
+        $dt = ChronosDate::create(100, 6, 15)->startOfDecade();
+        $this->assertDateTime($dt, 100, 1, 1);
+    }
+
+    public function testEndOfDecadeFromYearBelowThousand(): void
+    {
+        $dt = ChronosDate::create(100, 6, 15)->endOfDecade();
+        $this->assertDateTime($dt, 109, 12, 31);
+    }
+
+    public function testStartOfCenturyFromYearBelowThousand(): void
+    {
+        $dt = ChronosDate::create(100, 6, 15)->startOfCentury();
+        $this->assertDateTime($dt, 1, 1, 1);
+    }
+
+    public function testEndOfCenturyFromYearBelowThousand(): void
+    {
+        $dt = ChronosDate::create(100, 6, 15)->endOfCentury();
+        $this->assertDateTime($dt, 100, 12, 31);
+    }
 }
