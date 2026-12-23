@@ -1632,7 +1632,7 @@ class Chronos extends DateTimeImmutable implements Stringable
     {
         $year = $this->year - $this->year % Chronos::YEARS_PER_DECADE;
 
-        return $this->modify(sprintf('first day of january %d, midnight', $year));
+        return $this->modify(sprintf('first day of january %04d, midnight', $year));
     }
 
     /**
@@ -1644,7 +1644,7 @@ class Chronos extends DateTimeImmutable implements Stringable
     {
         $year = $this->year - $this->year % Chronos::YEARS_PER_DECADE + Chronos::YEARS_PER_DECADE - 1;
 
-        return $this->modify(sprintf('last day of december %d, 23:59:59', $year));
+        return $this->modify(sprintf('last day of december %04d, 23:59:59', $year));
     }
 
     /**
@@ -1658,7 +1658,7 @@ class Chronos extends DateTimeImmutable implements Stringable
             ->year($this->year - 1 - ($this->year - 1) % Chronos::YEARS_PER_CENTURY + 1)
             ->year;
 
-        return $this->modify(sprintf('first day of january %d, midnight', $year));
+        return $this->modify(sprintf('first day of january %04d, midnight', $year));
     }
 
     /**
@@ -1677,7 +1677,7 @@ class Chronos extends DateTimeImmutable implements Stringable
             ->year($y)
             ->year;
 
-        return $this->modify(sprintf('last day of december %d, 23:59:59', $year));
+        return $this->modify(sprintf('last day of december %04d, 23:59:59', $year));
     }
 
     /**
