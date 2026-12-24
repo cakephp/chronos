@@ -64,7 +64,7 @@ class ChronosDatePeriod implements Iterator
             && $interval->h === 0
             && $interval->i === 0
             && $interval->s === 0
-            && (int)($interval->f * 1_000_000) === 0;
+            && (int)($interval->f * 1_000_000.0) === 0;
     }
 
     /**
@@ -75,33 +75,21 @@ class ChronosDatePeriod implements Iterator
         return new ChronosDate($this->iterator->current());
     }
 
-    /**
-     * @return int
-     */
     public function key(): int
     {
         return $this->iterator->key();
     }
 
-    /**
-     * @return void
-     */
     public function next(): void
     {
         $this->iterator->next();
     }
 
-    /**
-     * @return void
-     */
     public function rewind(): void
     {
         $this->iterator->rewind();
     }
 
-    /**
-     * @return bool
-     */
     public function valid(): bool
     {
         return $this->iterator->valid();

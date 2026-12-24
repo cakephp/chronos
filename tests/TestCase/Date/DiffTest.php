@@ -322,9 +322,6 @@ class DiffTest extends TestCase
         ];
     }
 
-    /**
-     * @return void
-     */
     #[DataProvider('diffForHumansProvider')]
     public function testDiffForHumansRelative(ChronosDate $now, ChronosDate $date, string $expected): void
     {

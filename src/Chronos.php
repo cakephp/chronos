@@ -30,33 +30,6 @@ use Stringable;
  * Adds a number of convenience APIs methods and the ability
  * to easily convert into a mutable object.
  *
- * @property-read int $year
- * @property-read int $yearIso
- * @property-read int<1, 12> $month
- * @property-read int<1, 31> $day
- * @property-read int<0, 23> $hour
- * @property-read int<0, 59> $minute
- * @property-read int<0, 59> $second
- * @property-read int<0, 999999> $micro
- * @property-read int<0, 999999> $microsecond
- * @property-read int $timestamp seconds since the Unix Epoch
- * @property-read \DateTimeZone $timezone the current timezone
- * @property-read \DateTimeZone $tz alias of timezone
- * @property-read int<1, 7> $dayOfWeek 1 (for Monday) through 7 (for Sunday)
- * @property-read int<0, 365> $dayOfYear 0 through 365
- * @property-read int<1, 5> $weekOfMonth 1 through 5
- * @property-read int<1, 53> $weekOfYear ISO-8601 week number of year, weeks starting on Monday
- * @property-read int<1, 31> $daysInMonth number of days in the given month
- * @property-read int $age does a diffInYears() with default parameters
- * @property-read int<1, 4> $quarter the quarter of this instance, 1 - 4
- * @property-read int<1, 2> $half the half of the year, with 1 for months Jan...Jun and 2 for Jul...Dec.
- * @property-read int $offset the timezone offset in seconds from UTC
- * @property-read int $offsetHours the timezone offset in hours from UTC
- * @property-read bool $dst daylight savings time indicator, true if DST, false otherwise
- * @property-read bool $local checks if the timezone is local, true if local, false otherwise
- * @property-read bool $utc checks if the timezone is UTC, true if UTC, false otherwise
- * @property-read string $timezoneName
- * @property-read string $tzName
  * @immutable
  * @phpstan-consistent-constructor
  */
@@ -157,43 +130,49 @@ class Chronos extends DateTimeImmutable implements Stringable
      * There is a single test now for all date/time classes provided by Chronos.
      * This aims to emulate stubbing out 'now' which is a single global fact.
      */
-    protected static ?Chronos $testNow = null;
+    protected static ?self $testNow = null;
 
     /**
      * Format to use for __toString method when type juggling occurs.
      *
      * The widened type allows subclasses (like CakePHP I18n classes) to use
      * IntlDateFormatter constants while maintaining backward compatibility.
+     *
+     * @var array<int>|string|int
      */
     protected static array|string|int $toStringFormat = self::DEFAULT_TO_STRING_FORMAT;
 
     /**
      * Days of weekend
+     *
+     * @var array<int, int>
      */
-    protected static array $weekendDays = [Chronos::SATURDAY, Chronos::SUNDAY];
+    protected static array $weekendDays = [self::SATURDAY, self::SUNDAY];
 
     /**
      * Names of days of the week.
+     *
+     * @var array<int, string>
      */
     protected static array $days = [
-        Chronos::MONDAY => 'Monday',
-        Chronos::TUESDAY => 'Tuesday',
-        Chronos::WEDNESDAY => 'Wednesday',
-        Chronos::THURSDAY => 'Thursday',
-        Chronos::FRIDAY => 'Friday',
-        Chronos::SATURDAY => 'Saturday',
-        Chronos::SUNDAY => 'Sunday',
+        self::MONDAY => 'Monday',
+        self::TUESDAY => 'Tuesday',
+        self::WEDNESDAY => 'Wednesday',
+        self::THURSDAY => 'Thursday',
+        self::FRIDAY => 'Friday',
+        self::SATURDAY => 'Saturday',
+        self::SUNDAY => 'Sunday',
     ];
 
     /**
      * First day of week
      */
-    protected static int $weekStartsAt = Chronos::MONDAY;
+    protected static int $weekStartsAt = self::MONDAY;
 
     /**
      * Last day of week
      */
-    protected static int $weekEndsAt = Chronos::SUNDAY;
+    protected static int $weekEndsAt = self::SUNDAY;
 
     /**
      * Instance of the diff formatting object.
@@ -208,8 +187,177 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Errors from last time createFromFormat() was called.
+     *
+     * @var array{warning_count: int, warnings: array<int, string>, error_count: int, errors: array<int, string>}|false
      */
     protected static array|false $lastErrors = false;
+
+    // PHPCS sniffs do not support property hooks yet.
+    // phpcs:disable PSR2.Classes.PropertyDeclaration,Squiz.Scope.MemberVarScope
+    public int $year {
+        get => (int)$this->format('Y');
+    }
+
+    public int $yearIso {
+        get => (int)$this->format('o');
+    }
+
+    public int $month {
+        get => (int)$this->format('n');
+    }
+
+    public int $day {
+        get => (int)$this->format('j');
+    }
+
+    public int $hour {
+        get => (int)$this->format('G');
+    }
+
+    public int $minute {
+        get => (int)$this->format('i');
+    }
+
+    public int $second {
+        get => (int)$this->format('s');
+    }
+
+    /**
+     * Microseconds
+     */
+    public int $micro {
+        get => (int)$this->format('u');
+    }
+
+    /**
+     * Microseconds
+     */
+    public int $microsecond {
+        get => (int)$this->format('u');
+    }
+
+    /**
+     * Seconds since the Unix Epoch
+     */
+    public int $timestamp {
+        get => (int)$this->format('U');
+    }
+
+    public DateTimeZone $timezone {
+        get => $this->getTimezone();
+    }
+
+    /**
+     * Alias of timezone
+     */
+    public DateTimeZone $tz {
+        get => $this->getTimezone();
+    }
+
+    /**
+     * 1 (for Monday) through 7 (for Sunday)
+     */
+    public int $dayOfWeek {
+        get => (int)$this->format('N');
+    }
+
+    public string $dayOfWeekName {
+        get => $this->format('l');
+    }
+
+    /**
+     * Day of year, 0 through 365
+     */
+    public int $dayOfYear {
+        get => (int)$this->format('z');
+    }
+
+    /**
+     * Week of month, 1 through 5
+     */
+    public int $weekOfMonth {
+        get => (int)ceil($this->day / self::DAYS_PER_WEEK);
+    }
+
+    /**
+     * ISO-8601 week number of year, weeks starting on Monday
+     */
+    public int $weekOfYear {
+        get => (int)$this->format('W');
+    }
+
+    public int $daysInMonth {
+        get => (int)$this->format('t');
+    }
+
+    /**
+     * Does a diffInYears() with default parameters
+     */
+    public int $age {
+        get => $this->diffInYears();
+    }
+
+    /**
+     * The quarter of this instance, 1 - 4
+     */
+    public int $quarter {
+        get => (int)ceil($this->month / 3);
+    }
+
+    /**
+     * The half of the year, with 1 for months Jan...Jun and 2 for Jul...Dec.
+     */
+    public int $half {
+        get => $this->month <= 6 ? 1 : 2;
+    }
+
+    /**
+     * The timezone offset in seconds from UTC
+     */
+    public int $offset {
+        get => $this->getOffset();
+    }
+
+    /**
+     * The timezone offset in hours from UTC
+     */
+    public int|float $offsetHours {
+        get => $this->getOffset() / (self::SECONDS_PER_MINUTE * self::MINUTES_PER_HOUR);
+    }
+
+    /**
+     * Daylight savings time indicator, true if DST, false otherwise
+     */
+    public bool $dst {
+        get => $this->format('I') === '1';
+    }
+
+    /**
+     * Checks if the timezone is local, true if local, false otherwise
+     */
+    public bool $local {
+        get => $this->offset === $this->setTimezone(date_default_timezone_get())->offset;
+    }
+
+    /**
+     * Checks if the timezone is UTC, true if UTC, false otherwise
+     */
+    public bool $utc {
+        get => $this->offset === 0;
+    }
+
+    public string $timezoneName {
+        get => $this->getTimezone()->getName();
+    }
+
+    /**
+     * Timezone name alias
+     */
+    public string $tzName {
+        get => $this->getTimezone()->getName();
+    }
+
+    // phpcs:enable
 
     /**
      * Create a new Chronos instance.
@@ -242,7 +390,7 @@ class Chronos extends DateTimeImmutable implements Stringable
         }
 
         $testNow = static::getTestNow();
-        if (!$testNow instanceof Chronos) {
+        if (!$testNow instanceof self) {
             parent::__construct($time ?? 'now', $timezone);
 
             return;
@@ -284,9 +432,8 @@ class Chronos extends DateTimeImmutable implements Stringable
      * parameter of null.
      *
      * @param \Cake\Chronos\Chronos|string|null $testNow The instance to use for all future instances.
-     * @return void
      */
-    public static function setTestNow(Chronos|string|null $testNow = null): void
+    public static function setTestNow(self|string|null $testNow = null): void
     {
         static::$testNow = is_string($testNow) ? static::parse($testNow) : $testNow;
     }
@@ -297,7 +444,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @return \Cake\Chronos\Chronos|null The current instance used for testing
      */
-    public static function getTestNow(): ?Chronos
+    public static function getTestNow(): ?self
     {
         return static::$testNow;
     }
@@ -310,7 +457,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      */
     public static function hasTestNow(): bool
     {
-        return static::$testNow instanceof Chronos;
+        return static::$testNow instanceof self;
     }
 
     /**
@@ -333,7 +480,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param callable(): T $callback The callback to execute.
      * @return T The return value of the callback.
      */
-    public static function withTestNow(Chronos|string|null $testNow, callable $callback): mixed
+    public static function withTestNow(self|string|null $testNow, callable $callback): mixed
     {
         $previous = static::getTestNow();
         static::setTestNow($testNow);
@@ -380,7 +527,7 @@ class Chronos extends DateTimeImmutable implements Stringable
     /**
      * Get weekend days
      *
-     * @return array
+     * @return array<int>
      */
     public static function getWeekendDays(): array
     {
@@ -390,8 +537,7 @@ class Chronos extends DateTimeImmutable implements Stringable
     /**
      * Set weekend days
      *
-     * @param array $days Which days are 'weekends'.
-     * @return void
+     * @param array<int> $days Which days are 'weekends'.
      */
     public static function setWeekendDays(array $days): void
     {
@@ -400,8 +546,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Get the first day of week
-     *
-     * @return int
      */
     public static function getWeekStartsAt(): int
     {
@@ -412,7 +556,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Set the first day of week
      *
      * @param int $day The day the week starts with.
-     * @return void
      */
     public static function setWeekStartsAt(int $day): void
     {
@@ -421,8 +564,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Get the last day of week
-     *
-     * @return int
      */
     public static function getWeekEndsAt(): int
     {
@@ -433,7 +574,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Set the last day of week
      *
      * @param int $day The day the week ends with.
-     * @return void
      */
     public static function setWeekEndsAt(int $day): void
     {
@@ -463,7 +603,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Create an instance from a DateTimeInterface
      *
      * @param \DateTimeInterface $other The datetime instance to convert.
-     * @return static
      */
     public static function instance(DateTimeInterface $other): static
     {
@@ -478,7 +617,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param \Cake\Chronos\ChronosDate|\Cake\Chronos\ChronosTime|\DateTimeInterface|string|int|null $time The strtotime compatible string to parse
      * @param \DateTimeZone|string|null $timezone The DateTimeZone object or timezone name.
-     * @return static
      */
     public static function parse(
         ChronosDate|ChronosTime|DateTimeInterface|string|int|null $time = 'now',
@@ -491,7 +629,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Get an instance for the current date and time
      *
      * @param \DateTimeZone|string|null $timezone The DateTimeZone object or timezone name.
-     * @return static
      */
     public static function now(DateTimeZone|string|null $timezone = null): static
     {
@@ -502,7 +639,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Create an instance for today
      *
      * @param \DateTimeZone|string|null $timezone The timezone to use.
-     * @return static
      */
     public static function today(DateTimeZone|string|null $timezone = null): static
     {
@@ -513,7 +649,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Create an instance for tomorrow
      *
      * @param \DateTimeZone|string|null $timezone The DateTimeZone object or timezone name the new instance should use.
-     * @return static
      */
     public static function tomorrow(DateTimeZone|string|null $timezone = null): static
     {
@@ -524,7 +659,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Create an instance for yesterday
      *
      * @param \DateTimeZone|string|null $timezone The DateTimeZone object or timezone name the new instance should use.
-     * @return static
      */
     public static function yesterday(DateTimeZone|string|null $timezone = null): static
     {
@@ -533,8 +667,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Create an instance for the greatest supported date.
-     *
-     * @return static
      */
     public static function maxValue(): static
     {
@@ -543,8 +675,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Create an instance for the lowest supported date.
-     *
-     * @return static
      */
     public static function minValue(): static
     {
@@ -572,7 +702,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param int|null $second The second to create an instance with.
      * @param int|null $microsecond The microsecond to create an instance with.
      * @param \DateTimeZone|string|null $timezone The DateTimeZone object or timezone name the new instance should use.
-     * @return static
      */
     public static function create(
         ?int $year = null,
@@ -616,7 +745,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param int|null $month The month to create an instance with.
      * @param int|null $day The day to create an instance with.
      * @param \DateTimeZone|string|null $timezone The DateTimeZone object or timezone name the new instance should use.
-     * @return static
      */
     public static function createFromDate(
         ?int $year = null,
@@ -635,7 +763,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param int|null $second The second to create an instance with.
      * @param int|null $microsecond The microsecond to create an instance with.
      * @param \DateTimeZone|string|null $timezone The DateTimeZone object or timezone name the new instance should use.
-     * @return static
      */
     public static function createFromTime(
         ?int $hour = null,
@@ -657,14 +784,14 @@ class Chronos extends DateTimeImmutable implements Stringable
      * and deterministic behavior.
      *
      * @param string $format The date() compatible format string.
-     * @param string $time The formatted date string to interpret.
+     * @param string $datetime The formatted date string to interpret.
      * @param \DateTimeZone|string|null $timezone The DateTimeZone object or timezone name the new instance should use.
      * @return static
      * @throws \InvalidArgumentException
      */
     public static function createFromFormat(
         string $format,
-        string $time,
+        string $datetime,
         DateTimeZone|string|null $timezone = null,
     ): static {
         // Auto-append | modifier if no reset modifier is present
@@ -674,9 +801,9 @@ class Chronos extends DateTimeImmutable implements Stringable
         }
 
         if ($timezone !== null) {
-            $dateTime = parent::createFromFormat($format, $time, $timezone ? static::safeCreateDateTimeZone($timezone) : null);
+            $dateTime = parent::createFromFormat($format, $datetime, $timezone ? static::safeCreateDateTimeZone($timezone) : null);
         } else {
-            $dateTime = parent::createFromFormat($format, $time);
+            $dateTime = parent::createFromFormat($format, $datetime);
         }
 
         static::$lastErrors = DateTimeImmutable::getLastErrors();
@@ -695,7 +822,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * Returns the same data as DateTimeImmutable::getLastErrors().
      *
-     * @return array|false
+     * @return array{warning_count: int, warnings: array<int, string>, error_count: int, errors: array<int, string>}|false
      */
     public static function getLastErrors(): array|false
     {
@@ -722,7 +849,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *  - timezone
      *
      * @param array<int|string> $values Array of date and time values.
-     * @return static
      */
     public static function createFromArray(array $values): static
     {
@@ -730,11 +856,11 @@ class Chronos extends DateTimeImmutable implements Stringable
 
         $formatted = '';
         if (
-            isset($values['year'], $values['month'], $values['day']) &&
-            (
-                is_numeric($values['year']) &&
-                is_numeric($values['month']) &&
-                is_numeric($values['day'])
+            isset($values['year'], $values['month'], $values['day'])
+            && (
+                is_numeric($values['year'])
+                && is_numeric($values['month'])
+                && is_numeric($values['day'])
             )
         ) {
             $formatted .= sprintf('%04d-%02d-%02d ', $values['year'], $values['month'], $values['day']);
@@ -764,12 +890,10 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param float|int $timestamp The timestamp to create an instance from.
      * @param \DateTimeZone|string|null $timezone The DateTimeZone object or timezone name the new instance should use.
-     * @return static
      */
     public static function createFromTimestamp(float|int $timestamp, DateTimeZone|string|null $timezone = null): static
     {
-        /** @psalm-suppress UndefinedMethod Only called on PHP 8.4+ */
-        $instance = PHP_VERSION_ID >= 80400 ? parent::createFromTimestamp($timestamp) : new static('@' . $timestamp);
+        $instance = parent::createFromTimestamp($timestamp);
 
         return $timezone ? $instance->setTimezone($timezone) : $instance;
     }
@@ -778,7 +902,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Creates a DateTimeZone from a string or a DateTimeZone
      *
      * @param \DateTimeZone|string|null $object The value to convert.
-     * @return \DateTimeZone
      */
     protected static function safeCreateDateTimeZone(DateTimeZone|string|null $object): DateTimeZone
     {
@@ -820,7 +943,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param int|null $minutes The minutes to use.
      * @param int|null $seconds The seconds to use.
      * @param int|null $microseconds The microseconds to use.
-     * @return \DateInterval
      */
     public static function createInterval(
         ?int $years = null,
@@ -914,7 +1036,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param int $hour The hour to set.
      * @param int $minute The minute to set.
      * @param int $second The second to set.
-     * @return static
      */
     public function setDateTime(
         int $year,
@@ -956,15 +1077,15 @@ class Chronos extends DateTimeImmutable implements Stringable
     /**
      * Sets the time.
      *
-     * @param int $hours Hours of the time
-     * @param int $minutes Minutes of the time
-     * @param int $seconds Seconds of the time
-     * @param int $microseconds Microseconds of the time
+     * @param int $hour Hours of the time
+     * @param int $minute Minutes of the time
+     * @param int $second Seconds of the time
+     * @param int $microsecond Microseconds of the time
      * @return static
      */
-    public function setTime(int $hours, int $minutes, int $seconds = 0, int $microseconds = 0): static
+    public function setTime(int $hour, int $minute, int $second = 0, int $microsecond = 0): static
     {
-        return parent::setTime($hours, $minutes, $seconds, $microseconds);
+        return parent::setTime($hour, $minute, $second, $microsecond);
     }
 
     /**
@@ -972,37 +1093,31 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param string $modifier Date modifier
      * @return static
-     * @throws \InvalidArgumentException
+     * @throws \DateMalformedStringException If an invalid string is passed
      * @see https://www.php.net/manual/en/datetimeimmutable.modify.php
      */
     public function modify(string $modifier): static
     {
-        $new = parent::modify($modifier);
-        if ($new === false) {
-            throw new InvalidArgumentException(sprintf('Unable to modify date using `%s`', $modifier));
-        }
-
-        return $new;
+        return parent::modify($modifier);
     }
 
     /**
      * Returns the difference between this instance and target.
      *
-     * @param \DateTimeInterface $target Target instance
+     * @param \DateTimeInterface $targetObject Target instance
      * @param bool $absolute Whether the interval is forced to be positive
      * @return \Cake\Chronos\ChronosInterval
      */
     #[ReturnTypeWillChange]
-    public function diff(DateTimeInterface $target, bool $absolute = false): ChronosInterval
+    public function diff(DateTimeInterface $targetObject, bool $absolute = false): ChronosInterval
     {
-        return new ChronosInterval(parent::diff($target, $absolute));
+        return new ChronosInterval(parent::diff($targetObject, $absolute));
     }
 
     /**
      * Returns formatted date string according to DateTimeImmutable::format().
      *
      * @param string $format String format
-     * @return string
      */
     public function format(string $format): string
     {
@@ -1032,8 +1147,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Gets the Unix timestamp for this instance.
-     *
-     * @return int
      */
     public function getTimestamp(): int
     {
@@ -1043,12 +1156,12 @@ class Chronos extends DateTimeImmutable implements Stringable
     /**
      * Set the instance's timezone from a string or object
      *
-     * @param \DateTimeZone|string $value The DateTimeZone object or timezone name to use.
+     * @param \DateTimeZone|string $timezone The DateTimeZone object or timezone name to use.
      * @return static
      */
-    public function setTimezone(DateTimeZone|string $value): static
+    public function setTimezone(DateTimeZone|string $timezone): static
     {
-        return parent::setTimezone(static::safeCreateDateTimeZone($value));
+        return parent::setTimezone(static::safeCreateDateTimeZone($timezone));
     }
 
     /**
@@ -1061,7 +1174,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * you'll get 10:00 AM in Chicago (not 9:00 AM as setTimezone would give).
      *
      * @param \DateTimeZone|string $timezone The new timezone
-     * @return static
      */
     public function shiftTimezone(DateTimeZone|string $timezone): static
     {
@@ -1089,7 +1201,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Set the time by time string
      *
      * @param string $time Time as string.
-     * @return static
      */
     public function setTimeFromTimeString(string $time): static
     {
@@ -1105,7 +1216,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Set the instance's timestamp
      *
      * @param int $value The timestamp value to set.
-     * @return static
      */
     public function timestamp(int $value): static
     {
@@ -1116,7 +1226,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Set the instance's year
      *
      * @param int $value The year value.
-     * @return static
      */
     public function year(int $value): static
     {
@@ -1127,7 +1236,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Set the instance's month
      *
      * @param int $value The month value.
-     * @return static
      */
     public function month(int $value): static
     {
@@ -1138,7 +1246,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Set the instance's day
      *
      * @param int $value The day value.
-     * @return static
      */
     public function day(int $value): static
     {
@@ -1149,7 +1256,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Set the instance's hour
      *
      * @param int $value The hour value.
-     * @return static
      */
     public function hour(int $value): static
     {
@@ -1160,7 +1266,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Set the instance's minute
      *
      * @param int $value The minute value.
-     * @return static
      */
     public function minute(int $value): static
     {
@@ -1171,7 +1276,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Set the instance's second
      *
      * @param int $value The seconds value.
-     * @return static
      */
     public function second(int $value): static
     {
@@ -1182,7 +1286,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Set the instance's microsecond
      *
      * @param int $value The microsecond value.
-     * @return static
      */
     public function microsecond(int $value): static
     {
@@ -1205,7 +1308,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * ```
      *
      * @param int $value The number of years to add.
-     * @return static
      */
     public function addYears(int $value): static
     {
@@ -1225,7 +1327,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Has the same behavior as `addYears()`.
      *
      * @param int $value The number of years to remove.
-     * @return static
      */
     public function subYears(int $value): static
     {
@@ -1245,7 +1346,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * ```
      *
      * @param int $value The number of years to add.
-     * @return static
      */
     public function addYearsWithOverflow(int $value): static
     {
@@ -1258,7 +1358,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Has the same behavior as `addYeasrWithOverflow()`.
      *
      * @param int $value The number of years to remove.
-     * @return static
      */
     public function subYearsWithOverflow(int $value): static
     {
@@ -1282,7 +1381,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * ```
      *
      * @param int $value The number of months to add.
-     * @return static
      */
     public function addMonths(int $value): static
     {
@@ -1302,7 +1400,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Has the same behavior as `addMonths()`.
      *
      * @param int $value The number of months to remove.
-     * @return static
      */
     public function subMonths(int $value): static
     {
@@ -1322,7 +1419,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * ```
      *
      * @param int $value The number of months to add.
-     * @return static
      */
     public function addMonthsWithOverflow(int $value): static
     {
@@ -1342,7 +1438,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * ```
      *
      * @param int $value The number of months to remove.
-     * @return static
      */
     public function subMonthsWithOverflow(int $value): static
     {
@@ -1354,7 +1449,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * negative $value travels into the past.
      *
      * @param int $value The number of days to add.
-     * @return static
      */
     public function addDays(int $value): static
     {
@@ -1365,7 +1459,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Remove days from the instance
      *
      * @param int $value The number of days to remove.
-     * @return static
      */
     public function subDays(int $value): static
     {
@@ -1377,7 +1470,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * negative $value travels into the past.
      *
      * @param int $value The number of weekdays to add.
-     * @return static
      */
     public function addWeekdays(int $value): static
     {
@@ -1388,7 +1480,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Remove weekdays from the instance
      *
      * @param int $value The number of weekdays to remove.
-     * @return static
      */
     public function subWeekdays(int $value): static
     {
@@ -1400,7 +1491,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * negative $value travels into the past.
      *
      * @param int $value The number of weeks to add.
-     * @return static
      */
     public function addWeeks(int $value): static
     {
@@ -1411,7 +1501,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Remove weeks to the instance
      *
      * @param int $value The number of weeks to remove.
-     * @return static
      */
     public function subWeeks(int $value): static
     {
@@ -1423,7 +1512,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * negative $value travels into the past.
      *
      * @param int $value The number of hours to add.
-     * @return static
      */
     public function addHours(int $value): static
     {
@@ -1434,7 +1522,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Remove hours from the instance
      *
      * @param int $value The number of hours to remove.
-     * @return static
      */
     public function subHours(int $value): static
     {
@@ -1446,7 +1533,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * negative $value travels into the past.
      *
      * @param int $value The number of minutes to add.
-     * @return static
      */
     public function addMinutes(int $value): static
     {
@@ -1457,7 +1543,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Remove minutes from the instance
      *
      * @param int $value The number of minutes to remove.
-     * @return static
      */
     public function subMinutes(int $value): static
     {
@@ -1469,7 +1554,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * negative $value travels into the past.
      *
      * @param int $value The number of seconds to add.
-     * @return static
      */
     public function addSeconds(int $value): static
     {
@@ -1480,7 +1564,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Remove seconds from the instance
      *
      * @param int $value The number of seconds to remove.
-     * @return static
      */
     public function subSeconds(int $value): static
     {
@@ -1496,7 +1579,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * wall clock time and elapsed time differ.
      *
      * @param int $value The number of hours to add.
-     * @return static
      */
     public function addElapsedHours(int $value): static
     {
@@ -1507,7 +1589,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Remove hours from the instance using elapsed time.
      *
      * @param int $value The number of hours to remove.
-     * @return static
      * @see addElapsedHours()
      */
     public function subElapsedHours(int $value): static
@@ -1524,7 +1605,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * wall clock time and elapsed time differ.
      *
      * @param int $value The number of minutes to add.
-     * @return static
      */
     public function addElapsedMinutes(int $value): static
     {
@@ -1535,7 +1615,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Remove minutes from the instance using elapsed time.
      *
      * @param int $value The number of minutes to remove.
-     * @return static
      * @see addElapsedMinutes()
      */
     public function subElapsedMinutes(int $value): static
@@ -1552,7 +1631,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * wall clock time and elapsed time differ.
      *
      * @param int $value The number of seconds to add.
-     * @return static
      */
     public function addElapsedSeconds(int $value): static
     {
@@ -1566,7 +1644,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Remove seconds from the instance using elapsed time.
      *
      * @param int $value The number of seconds to remove.
-     * @return static
      * @see addElapsedSeconds()
      */
     public function subElapsedSeconds(int $value): static
@@ -1576,8 +1653,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Sets the time to 00:00:00
-     *
-     * @return static
      */
     public function startOfDay(): static
     {
@@ -1589,7 +1664,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * if `$microseconds` is true.
      *
      * @param bool $microseconds Whether to set microseconds
-     * @return static
      */
     public function endOfDay(bool $microseconds = false): static
     {
@@ -1602,8 +1676,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Sets the date to the first day of the month and the time to 00:00:00
-     *
-     * @return static
      */
     public function startOfMonth(): static
     {
@@ -1612,8 +1684,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Sets the date to end of the month and time to 23:59:59
-     *
-     * @return static
      */
     public function endOfMonth(): static
     {
@@ -1622,8 +1692,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Sets the date to the first day of the year and the time to 00:00:00
-     *
-     * @return static
      */
     public function startOfYear(): static
     {
@@ -1632,8 +1700,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Sets the date to end of the year and time to 23:59:59
-     *
-     * @return static
      */
     public function endOfYear(): static
     {
@@ -1642,37 +1708,31 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Sets the date to the first day of the decade and the time to 00:00:00
-     *
-     * @return static
      */
     public function startOfDecade(): static
     {
-        $year = $this->year - $this->year % Chronos::YEARS_PER_DECADE;
+        $year = $this->year - $this->year % self::YEARS_PER_DECADE;
 
         return $this->modify(sprintf('first day of january %d, midnight', $year));
     }
 
     /**
      * Sets the date to end of the decade and time to 23:59:59
-     *
-     * @return static
      */
     public function endOfDecade(): static
     {
-        $year = $this->year - $this->year % Chronos::YEARS_PER_DECADE + Chronos::YEARS_PER_DECADE - 1;
+        $year = $this->year - $this->year % self::YEARS_PER_DECADE + self::YEARS_PER_DECADE - 1;
 
         return $this->modify(sprintf('last day of december %d, 23:59:59', $year));
     }
 
     /**
      * Sets the date to the first day of the century and the time to 00:00:00
-     *
-     * @return static
      */
     public function startOfCentury(): static
     {
         $year = $this->startOfYear()
-            ->year($this->year - 1 - ($this->year - 1) % Chronos::YEARS_PER_CENTURY + 1)
+            ->year($this->year - 1 - ($this->year - 1) % self::YEARS_PER_CENTURY + 1)
             ->year;
 
         return $this->modify(sprintf('first day of january %d, midnight', $year));
@@ -1680,15 +1740,13 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Sets the date to end of the century and time to 23:59:59
-     *
-     * @return static
      */
     public function endOfCentury(): static
     {
         $y = $this->year - 1
             - ($this->year - 1)
-            % Chronos::YEARS_PER_CENTURY
-            + Chronos::YEARS_PER_CENTURY;
+            % self::YEARS_PER_CENTURY
+            + self::YEARS_PER_CENTURY;
 
         $year = $this->endOfYear()
             ->year($y)
@@ -1699,8 +1757,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Sets the date to the first day of week (defined in $weekStartsAt) and the time to 00:00:00
-     *
-     * @return static
      */
     public function startOfWeek(): static
     {
@@ -1714,8 +1770,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Sets the date to end of week (defined in $weekEndsAt) and time to 23:59:59
-     *
-     * @return static
      */
     public function endOfWeek(): static
     {
@@ -1735,7 +1789,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function next(?int $dayOfWeek = null): static
     {
@@ -1754,7 +1807,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function previous(?int $dayOfWeek = null): static
     {
@@ -1787,7 +1839,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param int $hour The hour (0-23)
      * @param int $minute The minute (0-59)
      * @param int $second The second (0-59)
-     * @return static
      */
     public function nextOccurrenceOf(
         int $dayOfWeek,
@@ -1827,7 +1878,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param int $hour The hour (0-23)
      * @param int $minute The minute (0-59)
      * @param int $second The second (0-59)
-     * @return static
      */
     public function previousOccurrenceOf(
         int $dayOfWeek,
@@ -1856,7 +1906,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function firstOfMonth(?int $dayOfWeek = null): static
     {
@@ -1873,7 +1922,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function lastOfMonth(?int $dayOfWeek = null): static
     {
@@ -1917,13 +1965,12 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function firstOfQuarter(?int $dayOfWeek = null): static
     {
         return $this
             ->day(1)
-            ->month($this->quarter * Chronos::MONTHS_PER_QUARTER - 2)
+            ->month($this->quarter * self::MONTHS_PER_QUARTER - 2)
             ->firstOfMonth($dayOfWeek);
     }
 
@@ -1935,13 +1982,12 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function lastOfQuarter(?int $dayOfWeek = null): static
     {
         return $this
             ->day(1)
-            ->month($this->quarter * Chronos::MONTHS_PER_QUARTER)
+            ->month($this->quarter * self::MONTHS_PER_QUARTER)
             ->lastOfMonth($dayOfWeek);
     }
 
@@ -1963,7 +2009,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      */
     public function nthOfQuarter(int $nth, int $dayOfWeek): static|false
     {
-        $dateTime = $this->day(1)->month($this->quarter * Chronos::MONTHS_PER_QUARTER);
+        $dateTime = $this->day(1)->month($this->quarter * self::MONTHS_PER_QUARTER);
         $lastMonth = $dateTime->month;
         $year = $dateTime->year;
         $dateTime = $dateTime->firstOfQuarter()->modify('+' . $nth . static::$days[$dayOfWeek]);
@@ -1979,7 +2025,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function firstOfYear(?int $dayOfWeek = null): static
     {
@@ -1996,7 +2041,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function lastOfYear(?int $dayOfWeek = null): static
     {
@@ -2033,7 +2077,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Determines if the instance is equal to another
      *
      * @param \DateTimeInterface $other The instance to compare with.
-     * @return bool
      */
     public function equals(DateTimeInterface $other): bool
     {
@@ -2044,7 +2087,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Determines if the instance is not equal to another
      *
      * @param \DateTimeInterface $other The instance to compare with.
-     * @return bool
      */
     public function notEquals(DateTimeInterface $other): bool
     {
@@ -2055,7 +2097,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Determines if the instance is greater (after) than another
      *
      * @param \DateTimeInterface $other The instance to compare with.
-     * @return bool
      */
     public function greaterThan(DateTimeInterface $other): bool
     {
@@ -2066,7 +2107,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Determines if the instance is greater (after) than or equal to another
      *
      * @param \DateTimeInterface $other The instance to compare with.
-     * @return bool
      */
     public function greaterThanOrEquals(DateTimeInterface $other): bool
     {
@@ -2077,7 +2117,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Determines if the instance is less (before) than another
      *
      * @param \DateTimeInterface $other The instance to compare with.
-     * @return bool
      */
     public function lessThan(DateTimeInterface $other): bool
     {
@@ -2088,7 +2127,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Determines if the instance is less (before) or equal to another
      *
      * @param \DateTimeInterface $other The instance to compare with.
-     * @return bool
      */
     public function lessThanOrEquals(DateTimeInterface $other): bool
     {
@@ -2101,7 +2139,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param \DateTimeInterface $start Start of target range
      * @param \DateTimeInterface $end End of target range
      * @param bool $equals Whether to include the beginning and end of range
-     * @return bool
      */
     public function between(DateTimeInterface $start, DateTimeInterface $end, bool $equals = true): bool
     {
@@ -2122,7 +2159,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param \DateTimeInterface $first The instance to compare with.
      * @param \DateTimeInterface $second The instance to compare with.
      * @param \DateTimeInterface ...$others Others instances to compare with.
-     * @return static
      */
     public function closest(DateTimeInterface $first, DateTimeInterface $second, DateTimeInterface ...$others): static
     {
@@ -2149,7 +2185,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param \DateTimeInterface $first The instance to compare with.
      * @param \DateTimeInterface $second The instance to compare with.
      * @param \DateTimeInterface ...$others Others instances to compare with.
-     * @return static
      */
     public function farthest(DateTimeInterface $first, DateTimeInterface $second, DateTimeInterface ...$others): static
     {
@@ -2236,8 +2271,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is a weekday
-     *
-     * @return bool
      */
     public function isWeekday(): bool
     {
@@ -2246,18 +2279,14 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is a weekend day
-     *
-     * @return bool
      */
     public function isWeekend(): bool
     {
-        return in_array($this->dayOfWeek, Chronos::getWeekendDays(), true);
+        return in_array($this->dayOfWeek, self::getWeekendDays(), true);
     }
 
     /**
      * Determines if the instance is yesterday
-     *
-     * @return bool
      */
     public function isYesterday(): bool
     {
@@ -2266,8 +2295,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is today
-     *
-     * @return bool
      */
     public function isToday(): bool
     {
@@ -2276,8 +2303,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is tomorrow
-     *
-     * @return bool
      */
     public function isTomorrow(): bool
     {
@@ -2286,8 +2311,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is within the next week
-     *
-     * @return bool
      */
     public function isNextWeek(): bool
     {
@@ -2296,8 +2319,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is within the last week
-     *
-     * @return bool
      */
     public function isLastWeek(): bool
     {
@@ -2306,8 +2327,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is within the next month
-     *
-     * @return bool
      */
     public function isNextMonth(): bool
     {
@@ -2316,8 +2335,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is within the last month
-     *
-     * @return bool
      */
     public function isLastMonth(): bool
     {
@@ -2326,8 +2343,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is within the next year
-     *
-     * @return bool
      */
     public function isNextYear(): bool
     {
@@ -2336,8 +2351,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is within the last year
-     *
-     * @return bool
      */
     public function isLastYear(): bool
     {
@@ -2346,8 +2359,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is within the first half of year
-     *
-     * @return bool
      */
     public function isFirstHalf(): bool
     {
@@ -2356,8 +2367,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is within the second half of year
-     *
-     * @return bool
      */
     public function isSecondHalf(): bool
     {
@@ -2366,8 +2375,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is in the future, ie. greater (after) than now
-     *
-     * @return bool
      */
     public function isFuture(): bool
     {
@@ -2376,8 +2383,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is in the past, ie. less (before) than now
-     *
-     * @return bool
      */
     public function isPast(): bool
     {
@@ -2386,8 +2391,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Determines if the instance is a leap year
-     *
-     * @return bool
      */
     public function isLeapYear(): bool
     {
@@ -2398,7 +2401,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Checks if the passed in date is the same day as the instance current day.
      *
      * @param \DateTimeInterface $other The instance to check against.
-     * @return bool
      */
     public function isSameDay(DateTimeInterface $other): bool
     {
@@ -2413,7 +2415,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Returns whether the passed in date is the same month and year.
      *
      * @param \DateTimeInterface $other The instance to check against.
-     * @return bool
      */
     public function isSameMonth(DateTimeInterface $other): bool
     {
@@ -2424,7 +2425,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Returns whether passed in date is the same year.
      *
      * @param \DateTimeInterface $other The instance to check against.
-     * @return bool
      */
     public function isSameYear(DateTimeInterface $other): bool
     {
@@ -2433,78 +2433,62 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Checks if this day is a Sunday.
-     *
-     * @return bool
      */
     public function isSunday(): bool
     {
-        return $this->dayOfWeek === Chronos::SUNDAY;
+        return $this->dayOfWeek === self::SUNDAY;
     }
 
     /**
      * Checks if this day is a Monday.
-     *
-     * @return bool
      */
     public function isMonday(): bool
     {
-        return $this->dayOfWeek === Chronos::MONDAY;
+        return $this->dayOfWeek === self::MONDAY;
     }
 
     /**
      * Checks if this day is a Tuesday.
-     *
-     * @return bool
      */
     public function isTuesday(): bool
     {
-        return $this->dayOfWeek === Chronos::TUESDAY;
+        return $this->dayOfWeek === self::TUESDAY;
     }
 
     /**
      * Checks if this day is a Wednesday.
-     *
-     * @return bool
      */
     public function isWednesday(): bool
     {
-        return $this->dayOfWeek === Chronos::WEDNESDAY;
+        return $this->dayOfWeek === self::WEDNESDAY;
     }
 
     /**
      * Checks if this day is a Thursday.
-     *
-     * @return bool
      */
     public function isThursday(): bool
     {
-        return $this->dayOfWeek === Chronos::THURSDAY;
+        return $this->dayOfWeek === self::THURSDAY;
     }
 
     /**
      * Checks if this day is a Friday.
-     *
-     * @return bool
      */
     public function isFriday(): bool
     {
-        return $this->dayOfWeek === Chronos::FRIDAY;
+        return $this->dayOfWeek === self::FRIDAY;
     }
 
     /**
      * Checks if this day is a Saturday.
-     *
-     * @return bool
      */
     public function isSaturday(): bool
     {
-        return $this->dayOfWeek === Chronos::SATURDAY;
+        return $this->dayOfWeek === self::SATURDAY;
     }
 
     /**
      * Returns true if this object represents a date within the current week
-     *
-     * @return bool
      */
     public function isThisWeek(): bool
     {
@@ -2513,8 +2497,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Returns true if this object represents a date within the current month
-     *
-     * @return bool
      */
     public function isThisMonth(): bool
     {
@@ -2523,8 +2505,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * Returns true if this object represents a date within the current year
-     *
-     * @return bool
      */
     public function isThisYear(): bool
     {
@@ -2535,7 +2515,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Check if its the birthday. Compares the date/month values of the two dates.
      *
      * @param \DateTimeInterface|null $other The instance to compare with or null to use current day.
-     * @return bool
      */
     public function isBirthday(?DateTimeInterface $other = null): bool
     {
@@ -2549,7 +2528,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param string|int $timeInterval the numeric value with space then time type.
      *    Example of valid types: 6 hours, 2 days, 1 minute.
-     * @return bool
      */
     public function wasWithinLast(string|int $timeInterval): bool
     {
@@ -2565,7 +2543,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param string|int $timeInterval the numeric value with space then time type.
      *    Example of valid types: 6 hours, 2 days, 1 minute.
-     * @return bool
      */
     public function isWithinNext(string|int $timeInterval): bool
     {
@@ -2635,7 +2612,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param \DateTimeInterface|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
-     * @return int
      */
     public function diffInYears(?DateTimeInterface $other = null, bool $absolute = true): int
     {
@@ -2649,12 +2625,11 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param \DateTimeInterface|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
-     * @return int
      */
     public function diffInMonths(?DateTimeInterface $other = null, bool $absolute = true): int
     {
         $diff = $this->diff($other ?? static::now($this->tz), $absolute);
-        $months = $diff->y * Chronos::MONTHS_PER_YEAR + $diff->m;
+        $months = $diff->y * self::MONTHS_PER_YEAR + $diff->m;
 
         return $diff->invert ? -$months : $months;
     }
@@ -2669,7 +2644,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param \DateTimeInterface|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
-     * @return int
      */
     public function diffInMonthsIgnoreTimezone(?DateTimeInterface $other = null, bool $absolute = true): int
     {
@@ -2687,11 +2661,10 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param \DateTimeInterface|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
-     * @return int
      */
     public function diffInWeeks(?DateTimeInterface $other = null, bool $absolute = true): int
     {
-        return (int)($this->diffInDays($other, $absolute) / Chronos::DAYS_PER_WEEK);
+        return (int)($this->diffInDays($other, $absolute) / self::DAYS_PER_WEEK);
     }
 
     /**
@@ -2699,7 +2672,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param \DateTimeInterface|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
-     * @return int
      */
     public function diffInDays(?DateTimeInterface $other = null, bool $absolute = true): int
     {
@@ -2715,7 +2687,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param \DateTimeInterface|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
      * @param int $options DatePeriod options, {@see https://www.php.net/manual/en/class.dateperiod.php}
-     * @return int
      */
     public function diffInDaysFiltered(
         callable $callback,
@@ -2733,7 +2704,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param \DateTimeInterface|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
      * @param int $options DatePeriod options, {@see https://www.php.net/manual/en/class.dateperiod.php}
-     * @return int
      */
     public function diffInHoursFiltered(
         callable $callback,
@@ -2750,11 +2720,10 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param \DateTimeInterface|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
      * @param int $options DatePeriod options, {@see https://www.php.net/manual/en/class.dateperiod.php}
-     * @return int
      */
     public function diffInWeekdays(?DateTimeInterface $other = null, bool $absolute = true, int $options = 0): int
     {
-        return $this->diffInDaysFiltered(function (Chronos $date): bool {
+        return $this->diffInDaysFiltered(function (self $date): bool {
             return $date->isWeekday();
         }, $other, $absolute, $options);
     }
@@ -2765,11 +2734,10 @@ class Chronos extends DateTimeImmutable implements Stringable
      * @param \DateTimeInterface|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
      * @param int $options DatePeriod options, {@see https://www.php.net/manual/en/class.dateperiod.php}
-     * @return int
      */
     public function diffInWeekendDays(?DateTimeInterface $other = null, bool $absolute = true, int $options = 0): int
     {
-        return $this->diffInDaysFiltered(function (Chronos $date): bool {
+        return $this->diffInDaysFiltered(function (self $date): bool {
             return $date->isWeekend();
         }, $other, $absolute, $options);
     }
@@ -2779,14 +2747,12 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param \DateTimeInterface|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
-     * @return int
      */
     public function diffInHours(?DateTimeInterface $other = null, bool $absolute = true): int
     {
         return (int)(
             $this->diffInSeconds($other, $absolute)
-            / Chronos::SECONDS_PER_MINUTE
-            / Chronos::MINUTES_PER_HOUR
+            / (self::SECONDS_PER_MINUTE * self::MINUTES_PER_HOUR)
         );
     }
 
@@ -2795,11 +2761,10 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param \DateTimeInterface|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
-     * @return int
      */
     public function diffInMinutes(?DateTimeInterface $other = null, bool $absolute = true): int
     {
-        return (int)($this->diffInSeconds($other, $absolute) / Chronos::SECONDS_PER_MINUTE);
+        return (int)($this->diffInSeconds($other, $absolute) / self::SECONDS_PER_MINUTE);
     }
 
     /**
@@ -2807,7 +2772,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param \DateTimeInterface|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
-     * @return int
      */
     public function diffInSeconds(?DateTimeInterface $other = null, bool $absolute = true): int
     {
@@ -2819,8 +2783,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * The number of seconds since midnight.
-     *
-     * @return int
      */
     public function secondsSinceMidnight(): int
     {
@@ -2829,8 +2791,6 @@ class Chronos extends DateTimeImmutable implements Stringable
 
     /**
      * The number of seconds until 23:59:59.
-     *
-     * @return int
      */
     public function secondsUntilEndOfDay(): int
     {
@@ -2871,7 +2831,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      *
      * @param \DateTimeInterface|null $other The datetime to compare with.
      * @param bool $absolute removes time difference modifiers ago, after, etc
-     * @return string
      */
     public function diffForHumans(?DateTimeInterface $other = null, bool $absolute = false): string
     {
@@ -2881,8 +2840,6 @@ class Chronos extends DateTimeImmutable implements Stringable
     /**
      * Converts the time zone to UTC and returns a string in RFC7231 format.
      * This replaced the deprecated and broken ``DATE_RFC7231`` formatting constant.
-     *
-     * @return string
      */
     public function toRfc7231String(): string
     {
@@ -2893,8 +2850,6 @@ class Chronos extends DateTimeImmutable implements Stringable
      * Returns a DateTimeImmutable instance
      *
      * This method returns a PHP DateTimeImmutable without Chronos extensions.
-     *
-     * @return \DateTimeImmutable
      */
     public function toNative(): DateTimeImmutable
     {
@@ -2921,70 +2876,9 @@ class Chronos extends DateTimeImmutable implements Stringable
     }
 
     /**
-     * Get a part of the object
-     *
-     * @param string $name The property name to read.
-     * @return \DateTimeZone|string|float|int|bool The property value.
-     * @throws \InvalidArgumentException
-     */
-    public function __get(string $name): string|float|int|bool|DateTimeZone
-    {
-        static $formats = [
-            'year' => 'Y',
-            'yearIso' => 'o',
-            'month' => 'n',
-            'day' => 'j',
-            'hour' => 'G',
-            'minute' => 'i',
-            'second' => 's',
-            'micro' => 'u',
-            'microsecond' => 'u',
-            'dayOfWeek' => 'N',
-            'dayOfYear' => 'z',
-            'weekOfYear' => 'W',
-            'daysInMonth' => 't',
-            'timestamp' => 'U',
-        ];
-
-        return match (true) {
-            isset($formats[$name]) => (int)$this->format($formats[$name]),
-            $name === 'dayOfWeekName' => $this->format('l'),
-            $name === 'weekOfMonth' => (int)ceil($this->day / Chronos::DAYS_PER_WEEK),
-            $name === 'age' => $this->diffInYears(),
-            $name === 'quarter' => (int)ceil($this->month / 3),
-            $name === 'half' => $this->month <= 6 ? 1 : 2,
-            $name === 'offset' => $this->getOffset(),
-            $name === 'offsetHours' => $this->getOffset() / Chronos::SECONDS_PER_MINUTE / Chronos::MINUTES_PER_HOUR,
-            $name === 'dst' => $this->format('I') === '1',
-            $name === 'local' => $this->offset === $this->setTimezone(date_default_timezone_get())->offset,
-            $name === 'utc' => $this->offset === 0,
-            $name === 'timezone' || $name === 'tz' => $this->getTimezone(),
-            $name === 'timezoneName' || $name === 'tzName' => $this->getTimezone()->getName(),
-            default => throw new InvalidArgumentException(sprintf('Unknown getter `%s`', $name)),
-        };
-    }
-
-    /**
-     * Check if an attribute exists on the object
-     *
-     * @param string $name The property name to check.
-     * @return bool Whether the property exists.
-     */
-    public function __isset(string $name): bool
-    {
-        try {
-            $this->__get($name);
-        } catch (InvalidArgumentException) {
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
      * Return properties for debugging.
      *
-     * @return array
+     * @return array{hasFixedNow: bool, time: string, timezone: string}
      */
     public function __debugInfo(): array
     {

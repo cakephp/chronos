@@ -60,11 +60,15 @@ class ChronosDate implements Stringable
      *
      * The widened type allows subclasses (like CakePHP I18n classes) to use
      * IntlDateFormatter constants while maintaining backward compatibility.
+     *
+     * @var array<int>|string|int
      */
     protected static array|string|int $toStringFormat = self::DEFAULT_TO_STRING_FORMAT;
 
     /**
      * Names of days of the week.
+     *
+     * @var array<int, string>
      */
     protected static array $days = [
         Chronos::MONDAY => 'Monday',
@@ -83,6 +87,8 @@ class ChronosDate implements Stringable
 
     /**
      * Errors from last time createFromFormat() was called.
+     *
+     * @var array{warning_count: int, warnings: array<int, string>, error_count: int, errors: array<int, string>}|false
      */
     protected static array|false $lastErrors = false;
 
@@ -104,7 +110,7 @@ class ChronosDate implements Stringable
      * @param \DateTimeZone|string|null $timezone The time zone used for 'now'
      */
     public function __construct(
-        ChronosDate|DateTimeInterface|string $time = 'now',
+        self|DateTimeInterface|string $time = 'now',
         DateTimeZone|string|null $timezone = null,
     ) {
         $this->native = $this->createNative($time, $timezone);
@@ -115,10 +121,9 @@ class ChronosDate implements Stringable
      *
      * @param \Cake\Chronos\ChronosDate|\DateTimeInterface|string $time Fixed or relative time
      * @param \DateTimeZone|string|null $timezone The time zone used for 'now'
-     * @return \DateTimeImmutable
      */
     protected function createNative(
-        ChronosDate|DateTimeInterface|string $time,
+        self|DateTimeInterface|string $time,
         DateTimeZone|string|null $timezone,
     ): DateTimeImmutable {
         if (!is_string($time)) {
@@ -147,7 +152,6 @@ class ChronosDate implements Stringable
      * Get today's date.
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for now.
-     * @return static
      */
     public static function now(DateTimeZone|string|null $timezone = null): static
     {
@@ -158,7 +162,6 @@ class ChronosDate implements Stringable
      * Get today's date.
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for today.
-     * @return static
      */
     public static function today(DateTimeZone|string|null $timezone = null): static
     {
@@ -169,7 +172,6 @@ class ChronosDate implements Stringable
      * Get tomorrow's date.
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for tomorrow.
-     * @return static
      */
     public static function tomorrow(DateTimeZone|string|null $timezone = null): static
     {
@@ -180,7 +182,6 @@ class ChronosDate implements Stringable
      * Get yesterday's date.
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for yesterday.
-     * @return static
      */
     public static function yesterday(DateTimeZone|string|null $timezone = null): static
     {
@@ -194,9 +195,8 @@ class ChronosDate implements Stringable
      * (new Chronos('Monday next week'))->fn()
      *
      * @param \Cake\Chronos\ChronosDate|\DateTimeInterface|string $time The strtotime compatible string to parse
-     * @return static
      */
-    public static function parse(ChronosDate|DateTimeInterface|string $time): static
+    public static function parse(self|DateTimeInterface|string $time): static
     {
         return new static($time);
     }
@@ -207,7 +207,6 @@ class ChronosDate implements Stringable
      * @param int $year The year to create an instance with.
      * @param int $month The month to create an instance with.
      * @param int $day The day to create an instance with.
-     * @return static
      */
     public static function create(int $year, int $month, int $day): static
     {
@@ -224,7 +223,6 @@ class ChronosDate implements Stringable
      *
      * @param string $format The date() compatible format string.
      * @param string $time The formatted date string to interpret.
-     * @return static
      * @throws \InvalidArgumentException
      */
     public static function createFromFormat(
@@ -249,7 +247,7 @@ class ChronosDate implements Stringable
      *
      * Returns the same data as DateTimeImmutable::getLastErrors().
      *
-     * @return array|false
+     * @return array{warning_count: int, warnings: array<int, string>, error_count: int, errors: array<int, string>}|false
      */
     public static function getLastErrors(): array|false
     {
@@ -265,7 +263,6 @@ class ChronosDate implements Stringable
      *  - day
      *
      * @param array<int|string> $values Array of date and time values.
-     * @return static
      */
     public static function createFromArray(array $values): static
     {
@@ -337,7 +334,7 @@ class ChronosDate implements Stringable
      * Attempting to change a time component will raise an exception
      *
      * @param string $modifier Date modifier
-     * @return static
+     * @throws \DateMalformedStringException If an invalid string is passed
      */
     public function modify(string $modifier): static
     {
@@ -346,10 +343,10 @@ class ChronosDate implements Stringable
         $parsed = date_parse((string)preg_replace('/@-?\d+(?:\.\d+)?/', ' ', $modifier));
         $relative = $parsed['relative'] ?? [];
         if (
-            ($relative['hour'] ?? 0) !== 0 ||
-            ($relative['minute'] ?? 0) !== 0 ||
-            ($relative['second'] ?? 0) !== 0 ||
-            preg_match(
+            ($relative['hour'] ?? 0) !== 0
+            || ($relative['minute'] ?? 0) !== 0
+            || ($relative['second'] ?? 0) !== 0
+            || preg_match(
                 '/(?<![[:alpha:]])(?:milliseconds?|microseconds?|msecs?|usecs?|µsecs?|ms|µs)(?![[:alpha:]])/iu',
                 $modifier,
             )
@@ -358,11 +355,7 @@ class ChronosDate implements Stringable
         }
 
         $new = clone $this;
-        $native = $new->native->modify($modifier);
-        if ($native === false) {
-            throw new InvalidArgumentException(sprintf('Unable to modify date using `%s`', $modifier));
-        }
-        $new->native = $native;
+        $new->native = $new->native->modify($modifier);
 
         if ($new->format('H:i:s') !== '00:00:00') {
             $new->native = $new->native->setTime(0, 0, 0);
@@ -377,7 +370,6 @@ class ChronosDate implements Stringable
      * @param int $year The year to set.
      * @param int $month The month to set.
      * @param int $day The day to set.
-     * @return static
      */
     public function setDate(int $year, int $month, int $day): static
     {
@@ -393,7 +385,6 @@ class ChronosDate implements Stringable
      * @param int $year Year of the date.
      * @param int $week Week of the date.
      * @param int $dayOfWeek Offset from the first day of the week.
-     * @return static
      */
     public function setISODate(int $year, int $week, int $dayOfWeek = 1): static
     {
@@ -408,9 +399,8 @@ class ChronosDate implements Stringable
      *
      * @param \Cake\Chronos\ChronosDate $target Target instance
      * @param bool $absolute Whether the interval is forced to be positive
-     * @return \Cake\Chronos\ChronosInterval
      */
-    public function diff(ChronosDate $target, bool $absolute = false): ChronosInterval
+    public function diff(self $target, bool $absolute = false): ChronosInterval
     {
         return new ChronosInterval($this->native->diff($target->native, $absolute));
     }
@@ -419,7 +409,6 @@ class ChronosDate implements Stringable
      * Returns formatted date string according to DateTimeImmutable::format().
      *
      * @param string $format String format
-     * @return string
      */
     public function format(string $format): string
     {
@@ -430,7 +419,6 @@ class ChronosDate implements Stringable
      * Set the instance's year
      *
      * @param int $value The year value.
-     * @return static
      */
     public function year(int $value): static
     {
@@ -441,7 +429,6 @@ class ChronosDate implements Stringable
      * Set the instance's month
      *
      * @param int $value The month value.
-     * @return static
      */
     public function month(int $value): static
     {
@@ -452,7 +439,6 @@ class ChronosDate implements Stringable
      * Set the instance's day
      *
      * @param int $value The day value.
-     * @return static
      */
     public function day(int $value): static
     {
@@ -475,7 +461,6 @@ class ChronosDate implements Stringable
      * ```
      *
      * @param int $value The number of years to add.
-     * @return static
      */
     public function addYears(int $value): static
     {
@@ -495,7 +480,6 @@ class ChronosDate implements Stringable
      * Has the same behavior as `addYears()`.
      *
      * @param int $value The number of years to remove.
-     * @return static
      */
     public function subYears(int $value): static
     {
@@ -515,7 +499,6 @@ class ChronosDate implements Stringable
      * ```
      *
      * @param int $value The number of years to add.
-     * @return static
      */
     public function addYearsWithOverflow(int $value): static
     {
@@ -528,7 +511,6 @@ class ChronosDate implements Stringable
      * Has the same behavior as `addYeasrWithOverflow()`.
      *
      * @param int $value The number of years to remove.
-     * @return static
      */
     public function subYearsWithOverflow(int $value): static
     {
@@ -552,7 +534,6 @@ class ChronosDate implements Stringable
      * ```
      *
      * @param int $value The number of months to add.
-     * @return static
      */
     public function addMonths(int $value): static
     {
@@ -572,7 +553,6 @@ class ChronosDate implements Stringable
      * Has the same behavior as `addMonths()`.
      *
      * @param int $value The number of months to remove.
-     * @return static
      */
     public function subMonths(int $value): static
     {
@@ -592,7 +572,6 @@ class ChronosDate implements Stringable
      * ```
      *
      * @param int $value The number of months to add.
-     * @return static
      */
     public function addMonthsWithOverflow(int $value): static
     {
@@ -612,7 +591,6 @@ class ChronosDate implements Stringable
      * ```
      *
      * @param int $value The number of months to remove.
-     * @return static
      */
     public function subMonthsWithOverflow(int $value): static
     {
@@ -624,7 +602,6 @@ class ChronosDate implements Stringable
      * negative $value travels into the past.
      *
      * @param int $value The number of days to add.
-     * @return static
      */
     public function addDays(int $value): static
     {
@@ -635,7 +612,6 @@ class ChronosDate implements Stringable
      * Remove days from the instance
      *
      * @param int $value The number of days to remove.
-     * @return static
      */
     public function subDays(int $value): static
     {
@@ -647,7 +623,6 @@ class ChronosDate implements Stringable
      * negative $value travels into the past.
      *
      * @param int $value The number of weekdays to add.
-     * @return static
      */
     public function addWeekdays(int $value): static
     {
@@ -658,7 +633,6 @@ class ChronosDate implements Stringable
      * Remove weekdays from the instance
      *
      * @param int $value The number of weekdays to remove.
-     * @return static
      */
     public function subWeekdays(int $value): static
     {
@@ -670,7 +644,6 @@ class ChronosDate implements Stringable
      * negative $value travels into the past.
      *
      * @param int $value The number of weeks to add.
-     * @return static
      */
     public function addWeeks(int $value): static
     {
@@ -681,7 +654,6 @@ class ChronosDate implements Stringable
      * Remove weeks to the instance
      *
      * @param int $value The number of weeks to remove.
-     * @return static
      */
     public function subWeeks(int $value): static
     {
@@ -690,8 +662,6 @@ class ChronosDate implements Stringable
 
     /**
      * Resets the date to the first day of the month
-     *
-     * @return static
      */
     public function startOfMonth(): static
     {
@@ -700,8 +670,6 @@ class ChronosDate implements Stringable
 
     /**
      * Resets the date to end of the month
-     *
-     * @return static
      */
     public function endOfMonth(): static
     {
@@ -710,8 +678,6 @@ class ChronosDate implements Stringable
 
     /**
      * Resets the date to the first day of the year
-     *
-     * @return static
      */
     public function startOfYear(): static
     {
@@ -720,8 +686,6 @@ class ChronosDate implements Stringable
 
     /**
      * Resets the date to end of the year
-     *
-     * @return static
      */
     public function endOfYear(): static
     {
@@ -730,8 +694,6 @@ class ChronosDate implements Stringable
 
     /**
      * Resets the date to the first day of the decade
-     *
-     * @return static
      */
     public function startOfDecade(): static
     {
@@ -742,8 +704,6 @@ class ChronosDate implements Stringable
 
     /**
      * Resets the date to end of the decade
-     *
-     * @return static
      */
     public function endOfDecade(): static
     {
@@ -754,8 +714,6 @@ class ChronosDate implements Stringable
 
     /**
      * Resets the date to the first day of the century
-     *
-     * @return static
      */
     public function startOfCentury(): static
     {
@@ -768,8 +726,6 @@ class ChronosDate implements Stringable
 
     /**
      * Resets the date to end of the century and time to 23:59:59
-     *
-     * @return static
      */
     public function endOfCentury(): static
     {
@@ -787,8 +743,6 @@ class ChronosDate implements Stringable
 
     /**
      * Resets the date to the first day of week (defined in $weekStartsAt)
-     *
-     * @return static
      */
     public function startOfWeek(): static
     {
@@ -802,8 +756,6 @@ class ChronosDate implements Stringable
 
     /**
      * Resets the date to end of week (defined in $weekEndsAt) and time to 23:59:59
-     *
-     * @return static
      */
     public function endOfWeek(): static
     {
@@ -823,7 +775,6 @@ class ChronosDate implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function next(?int $dayOfWeek = null): static
     {
@@ -842,7 +793,6 @@ class ChronosDate implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function previous(?int $dayOfWeek = null): static
     {
@@ -861,7 +811,6 @@ class ChronosDate implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function firstOfMonth(?int $dayOfWeek = null): static
     {
@@ -878,7 +827,6 @@ class ChronosDate implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function lastOfMonth(?int $dayOfWeek = null): static
     {
@@ -922,7 +870,6 @@ class ChronosDate implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function firstOfQuarter(?int $dayOfWeek = null): static
     {
@@ -940,7 +887,6 @@ class ChronosDate implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function lastOfQuarter(?int $dayOfWeek = null): static
     {
@@ -984,7 +930,6 @@ class ChronosDate implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function firstOfYear(?int $dayOfWeek = null): static
     {
@@ -1001,7 +946,6 @@ class ChronosDate implements Stringable
      *
      * @param int|null $dayOfWeek The day of the week (use Chronos::MONDAY through
      *   Chronos::SUNDAY), or null for a sensible default.
-     * @return static
      */
     public function lastOfYear(?int $dayOfWeek = null): static
     {
@@ -1038,9 +982,8 @@ class ChronosDate implements Stringable
      * Determines if the instance is equal to another
      *
      * @param \Cake\Chronos\ChronosDate $other The instance to compare with.
-     * @return bool
      */
-    public function equals(ChronosDate $other): bool
+    public function equals(self $other): bool
     {
         return $this->native == $other->native;
     }
@@ -1049,9 +992,8 @@ class ChronosDate implements Stringable
      * Determines if the instance is not equal to another
      *
      * @param \Cake\Chronos\ChronosDate $other The instance to compare with.
-     * @return bool
      */
-    public function notEquals(ChronosDate $other): bool
+    public function notEquals(self $other): bool
     {
         return !$this->equals($other);
     }
@@ -1060,9 +1002,8 @@ class ChronosDate implements Stringable
      * Determines if the instance is greater (after) than another
      *
      * @param \Cake\Chronos\ChronosDate $other The instance to compare with.
-     * @return bool
      */
-    public function greaterThan(ChronosDate $other): bool
+    public function greaterThan(self $other): bool
     {
         return $this->native > $other->native;
     }
@@ -1071,9 +1012,8 @@ class ChronosDate implements Stringable
      * Determines if the instance is greater (after) than or equal to another
      *
      * @param \Cake\Chronos\ChronosDate $other The instance to compare with.
-     * @return bool
      */
-    public function greaterThanOrEquals(ChronosDate $other): bool
+    public function greaterThanOrEquals(self $other): bool
     {
         return $this->native >= $other->native;
     }
@@ -1082,9 +1022,8 @@ class ChronosDate implements Stringable
      * Determines if the instance is less (before) than another
      *
      * @param \Cake\Chronos\ChronosDate $other The instance to compare with.
-     * @return bool
      */
-    public function lessThan(ChronosDate $other): bool
+    public function lessThan(self $other): bool
     {
         return $this->native < $other->native;
     }
@@ -1093,9 +1032,8 @@ class ChronosDate implements Stringable
      * Determines if the instance is less (before) or equal to another
      *
      * @param \Cake\Chronos\ChronosDate $other The instance to compare with.
-     * @return bool
      */
-    public function lessThanOrEquals(ChronosDate $other): bool
+    public function lessThanOrEquals(self $other): bool
     {
         return $this->native <= $other->native;
     }
@@ -1106,9 +1044,8 @@ class ChronosDate implements Stringable
      * @param \Cake\Chronos\ChronosDate $start Start of target range
      * @param \Cake\Chronos\ChronosDate $end End of target range
      * @param bool $equals Whether to include the beginning and end of range
-     * @return bool
      */
-    public function between(ChronosDate $start, ChronosDate $end, bool $equals = true): bool
+    public function between(self $start, self $end, bool $equals = true): bool
     {
         if ($start->greaterThan($end)) {
             [$start, $end] = [$end, $start];
@@ -1127,9 +1064,8 @@ class ChronosDate implements Stringable
      * @param \Cake\Chronos\ChronosDate $first The instance to compare with.
      * @param \Cake\Chronos\ChronosDate $second The instance to compare with.
      * @param \Cake\Chronos\ChronosDate ...$others Others instance to compare with.
-     * @return self
      */
-    public function closest(ChronosDate $first, ChronosDate $second, ChronosDate ...$others): ChronosDate
+    public function closest(self $first, self $second, self ...$others): self
     {
         $closest = $first;
         $closestDiffInDays = $this->diffInDays($first);
@@ -1150,9 +1086,8 @@ class ChronosDate implements Stringable
      * @param \Cake\Chronos\ChronosDate $first The instance to compare with.
      * @param \Cake\Chronos\ChronosDate $second The instance to compare with.
      * @param \Cake\Chronos\ChronosDate ...$others Others instance to compare with.
-     * @return self
      */
-    public function farthest(ChronosDate $first, ChronosDate $second, ChronosDate ...$others): ChronosDate
+    public function farthest(self $first, self $second, self ...$others): self
     {
         $farthest = $first;
         $farthestDiffInDays = $this->diffInDays($first);
@@ -1169,8 +1104,6 @@ class ChronosDate implements Stringable
 
     /**
      * Determines if the instance is a weekday
-     *
-     * @return bool
      */
     public function isWeekday(): bool
     {
@@ -1179,8 +1112,6 @@ class ChronosDate implements Stringable
 
     /**
      * Determines if the instance is a weekend day
-     *
-     * @return bool
      */
     public function isWeekend(): bool
     {
@@ -1191,7 +1122,6 @@ class ChronosDate implements Stringable
      * Determines if the instance is yesterday
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for now.
-     * @return bool
      */
     public function isYesterday(DateTimeZone|string|null $timezone = null): bool
     {
@@ -1202,7 +1132,6 @@ class ChronosDate implements Stringable
      * Determines if the instance is today
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for now.
-     * @return bool
      */
     public function isToday(DateTimeZone|string|null $timezone = null): bool
     {
@@ -1213,7 +1142,6 @@ class ChronosDate implements Stringable
      * Determines if the instance is tomorrow
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for now.
-     * @return bool
      */
     public function isTomorrow(DateTimeZone|string|null $timezone = null): bool
     {
@@ -1224,7 +1152,6 @@ class ChronosDate implements Stringable
      * Determines if the instance is within the next week
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for now.
-     * @return bool
      */
     public function isNextWeek(DateTimeZone|string|null $timezone = null): bool
     {
@@ -1235,7 +1162,6 @@ class ChronosDate implements Stringable
      * Determines if the instance is within the last week
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for now.
-     * @return bool
      */
     public function isLastWeek(DateTimeZone|string|null $timezone = null): bool
     {
@@ -1246,7 +1172,6 @@ class ChronosDate implements Stringable
      * Determines if the instance is within the next month
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for now.
-     * @return bool
      */
     public function isNextMonth(DateTimeZone|string|null $timezone = null): bool
     {
@@ -1257,7 +1182,6 @@ class ChronosDate implements Stringable
      * Determines if the instance is within the last month
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for now.
-     * @return bool
      */
     public function isLastMonth(DateTimeZone|string|null $timezone = null): bool
     {
@@ -1268,7 +1192,6 @@ class ChronosDate implements Stringable
      * Determines if the instance is within the next year
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for now.
-     * @return bool
      */
     public function isNextYear(DateTimeZone|string|null $timezone = null): bool
     {
@@ -1279,7 +1202,6 @@ class ChronosDate implements Stringable
      * Determines if the instance is within the last year
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for now.
-     * @return bool
      */
     public function isLastYear(DateTimeZone|string|null $timezone = null): bool
     {
@@ -1288,8 +1210,6 @@ class ChronosDate implements Stringable
 
     /**
      * Determines if the instance is within the first half of year
-     *
-     * @return bool
      */
     public function isFirstHalf(): bool
     {
@@ -1298,8 +1218,6 @@ class ChronosDate implements Stringable
 
     /**
      * Determines if the instance is within the second half of year
-     *
-     * @return bool
      */
     public function isSecondHalf(): bool
     {
@@ -1310,7 +1228,6 @@ class ChronosDate implements Stringable
      * Determines if the instance is in the future, ie. greater (after) than now
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for now.
-     * @return bool
      */
     public function isFuture(DateTimeZone|string|null $timezone = null): bool
     {
@@ -1321,7 +1238,6 @@ class ChronosDate implements Stringable
      * Determines if the instance is in the past, ie. less (before) than now
      *
      * @param \DateTimeZone|string|null $timezone Time zone to use for now.
-     * @return bool
      */
     public function isPast(DateTimeZone|string|null $timezone = null): bool
     {
@@ -1330,8 +1246,6 @@ class ChronosDate implements Stringable
 
     /**
      * Determines if the instance is a leap year
-     *
-     * @return bool
      */
     public function isLeapYear(): bool
     {
@@ -1340,8 +1254,6 @@ class ChronosDate implements Stringable
 
     /**
      * Checks if this day is a Sunday.
-     *
-     * @return bool
      */
     public function isSunday(): bool
     {
@@ -1350,8 +1262,6 @@ class ChronosDate implements Stringable
 
     /**
      * Checks if this day is a Monday.
-     *
-     * @return bool
      */
     public function isMonday(): bool
     {
@@ -1360,8 +1270,6 @@ class ChronosDate implements Stringable
 
     /**
      * Checks if this day is a Tuesday.
-     *
-     * @return bool
      */
     public function isTuesday(): bool
     {
@@ -1370,8 +1278,6 @@ class ChronosDate implements Stringable
 
     /**
      * Checks if this day is a Wednesday.
-     *
-     * @return bool
      */
     public function isWednesday(): bool
     {
@@ -1380,8 +1286,6 @@ class ChronosDate implements Stringable
 
     /**
      * Checks if this day is a Thursday.
-     *
-     * @return bool
      */
     public function isThursday(): bool
     {
@@ -1390,8 +1294,6 @@ class ChronosDate implements Stringable
 
     /**
      * Checks if this day is a Friday.
-     *
-     * @return bool
      */
     public function isFriday(): bool
     {
@@ -1400,8 +1302,6 @@ class ChronosDate implements Stringable
 
     /**
      * Checks if this day is a Saturday.
-     *
-     * @return bool
      */
     public function isSaturday(): bool
     {
@@ -1413,7 +1313,6 @@ class ChronosDate implements Stringable
      *
      * @param string|int $timeInterval the numeric value with space then time type.
      *    Example of valid types: 6 hours, 2 days, 1 minute.
-     * @return bool
      */
     public function wasWithinLast(string|int $timeInterval): bool
     {
@@ -1429,7 +1328,6 @@ class ChronosDate implements Stringable
      *
      * @param string|int $timeInterval the numeric value with space then time type.
      *    Example of valid types: 6 hours, 2 days, 1 minute.
-     * @return bool
      */
     public function isWithinNext(string|int $timeInterval): bool
     {
@@ -1470,12 +1368,12 @@ class ChronosDate implements Stringable
     public function diffFiltered(
         DateInterval $interval,
         callable $callback,
-        ?ChronosDate $other = null,
+        ?self $other = null,
         bool $absolute = true,
         int $options = 0,
     ): int {
         $start = $this;
-        $end = $other ?? new ChronosDate(Chronos::now());
+        $end = $other ?? new self(Chronos::now());
         $inverse = false;
 
         if ($end < $start) {
@@ -1502,9 +1400,8 @@ class ChronosDate implements Stringable
      *
      * @param \Cake\Chronos\ChronosDate|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
-     * @return int
      */
-    public function diffInYears(?ChronosDate $other = null, bool $absolute = true): int
+    public function diffInYears(?self $other = null, bool $absolute = true): int
     {
         $diff = $this->diff($other ?? new static(new Chronos()), $absolute);
 
@@ -1516,9 +1413,8 @@ class ChronosDate implements Stringable
      *
      * @param \Cake\Chronos\ChronosDate|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
-     * @return int
      */
-    public function diffInMonths(?ChronosDate $other = null, bool $absolute = true): int
+    public function diffInMonths(?self $other = null, bool $absolute = true): int
     {
         $diff = $this->diff($other ?? new static(Chronos::now()), $absolute);
         $months = $diff->y * Chronos::MONTHS_PER_YEAR + $diff->m;
@@ -1531,9 +1427,8 @@ class ChronosDate implements Stringable
      *
      * @param \Cake\Chronos\ChronosDate|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
-     * @return int
      */
-    public function diffInWeeks(?ChronosDate $other = null, bool $absolute = true): int
+    public function diffInWeeks(?self $other = null, bool $absolute = true): int
     {
         return (int)($this->diffInDays($other, $absolute) / Chronos::DAYS_PER_WEEK);
     }
@@ -1543,9 +1438,8 @@ class ChronosDate implements Stringable
      *
      * @param \Cake\Chronos\ChronosDate|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
-     * @return int
      */
-    public function diffInDays(?ChronosDate $other = null, bool $absolute = true): int
+    public function diffInDays(?self $other = null, bool $absolute = true): int
     {
         $diff = $this->diff($other ?? new static(Chronos::now()), $absolute);
 
@@ -1559,11 +1453,10 @@ class ChronosDate implements Stringable
      * @param \Cake\Chronos\ChronosDate|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
      * @param int $options DatePeriod options, {@see https://www.php.net/manual/en/class.dateperiod.php}
-     * @return int
      */
     public function diffInDaysFiltered(
         callable $callback,
-        ?ChronosDate $other = null,
+        ?self $other = null,
         bool $absolute = true,
         int $options = 0,
     ): int {
@@ -1576,11 +1469,10 @@ class ChronosDate implements Stringable
      * @param \Cake\Chronos\ChronosDate|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
      * @param int $options DatePeriod options, {@see https://www.php.net/manual/en/class.dateperiod.php}
-     * @return int
      */
-    public function diffInWeekdays(?ChronosDate $other = null, bool $absolute = true, int $options = 0): int
+    public function diffInWeekdays(?self $other = null, bool $absolute = true, int $options = 0): int
     {
-        return $this->diffInDaysFiltered(function (ChronosDate $date): bool {
+        return $this->diffInDaysFiltered(function (self $date): bool {
             return $date->isWeekday();
         }, $other, $absolute, $options);
     }
@@ -1591,11 +1483,10 @@ class ChronosDate implements Stringable
      * @param \Cake\Chronos\ChronosDate|null $other The instance to difference from.
      * @param bool $absolute Get the absolute of the difference
      * @param int $options DatePeriod options, {@see https://www.php.net/manual/en/class.dateperiod.php}
-     * @return int
      */
-    public function diffInWeekendDays(?ChronosDate $other = null, bool $absolute = true, int $options = 0): int
+    public function diffInWeekendDays(?self $other = null, bool $absolute = true, int $options = 0): int
     {
-        return $this->diffInDaysFiltered(function (ChronosDate $date): bool {
+        return $this->diffInDaysFiltered(function (self $date): bool {
             return $date->isWeekend();
         }, $other, $absolute, $options);
     }
@@ -1617,9 +1508,8 @@ class ChronosDate implements Stringable
      *
      * @param \Cake\Chronos\ChronosDate|null $other The datetime to compare with.
      * @param bool $absolute removes difference modifiers ago, after, etc
-     * @return string
      */
-    public function diffForHumans(?ChronosDate $other = null, bool $absolute = false): string
+    public function diffForHumans(?self $other = null, bool $absolute = false): string
     {
         return static::diffFormatter()->diffForHumans($this, $other, $absolute);
     }
@@ -1628,7 +1518,6 @@ class ChronosDate implements Stringable
      * Returns the date as a `DateTimeImmutable` instance at midnight.
      *
      * @param \DateTimeZone|string|null $timezone Time zone the DateTimeImmutable instance will be in
-     * @return \DateTimeImmutable
      */
     public function toDateTimeImmutable(DateTimeZone|string|null $timezone = null): DateTimeImmutable
     {
@@ -1647,7 +1536,6 @@ class ChronosDate implements Stringable
      * Alias of `toDateTimeImmutable()`.
      *
      * @param \DateTimeZone|string|null $timezone Time zone the DateTimeImmutable instance will be in
-     * @return \DateTimeImmutable
      */
     public function toNative(DateTimeZone|string|null $timezone = null): DateTimeImmutable
     {
@@ -1719,7 +1607,7 @@ class ChronosDate implements Stringable
     /**
      * Return properties for debugging.
      *
-     * @return array
+     * @return array{hasFixedNow: bool, date: string}
      */
     public function __debugInfo(): array
     {

@@ -134,7 +134,6 @@ abstract class TestCase extends BaseTestCase
      * Helper method for check deprecation methods
      *
      * @param \Closure $callable callable function that will receive asserts
-     * @return void
      */
     public function deprecated(Closure $callable): void
     {

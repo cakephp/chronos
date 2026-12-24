@@ -27,8 +27,6 @@ class StringsTest extends TestCase
 
     /**
      * Setup
-     *
-     * @return void
      */
     protected function setUp(): void
     {
@@ -39,8 +37,6 @@ class StringsTest extends TestCase
 
     /**
      * Teardown
-     *
-     * @return void
      */
     protected function tearDown(): void
     {

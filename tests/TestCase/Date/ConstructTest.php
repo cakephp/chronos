@@ -47,8 +47,6 @@ class ConstructTest extends TestCase
 
     /**
      * Data provider for constructor testing.
-     *
-     * @return array
      */
     public static function inputTimeProvider(): array
     {
@@ -68,9 +66,6 @@ class ConstructTest extends TestCase
         ];
     }
 
-    /**
-     * @return void
-     */
     #[DataProvider('inputTimeProvider')]
     public function testConstructWithTimeParts(string $time): void
     {

@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Cake\Chronos;
 
 use DateInterval;
-use InvalidArgumentException;
 use Stringable;
 
 /**
@@ -23,15 +22,6 @@ use Stringable;
  * This class uses the decorator pattern to wrap a native DateInterval,
  * providing ISO 8601 duration string formatting and factory methods.
  *
- * @property-read int $y Years
- * @property-read int $m Months
- * @property-read int $d Days
- * @property-read int $h Hours
- * @property-read int $i Minutes
- * @property-read int $s Seconds
- * @property-read float $f Microseconds as a fraction of a second
- * @property-read int $invert 1 if the interval is negative
- * @property-read int|false $days Total days if created from diff(), false otherwise
  * @phpstan-consistent-constructor
  */
 class ChronosInterval implements Stringable
@@ -40,6 +30,73 @@ class ChronosInterval implements Stringable
      * The wrapped DateInterval instance.
      */
     protected DateInterval $interval;
+
+    // PHPCS sniffs do not support property hooks yet.
+    // phpcs:disable PSR2.Classes.PropertyDeclaration,Squiz.Scope.MemberVarScope
+    /**
+     * Years
+     */
+    public int $y {
+        get => $this->interval->y;
+    }
+
+    /**
+     * Months
+     */
+    public int $m {
+        get => $this->interval->m;
+    }
+
+    /**
+     * Days
+     */
+    public int $d {
+        get => $this->interval->d;
+    }
+
+    /**
+     * Hours
+     */
+    public int $h {
+        get => $this->interval->h;
+    }
+
+    /**
+     * Minutes
+     */
+    public int $i {
+        get => $this->interval->i;
+    }
+
+    /**
+     * Seconds
+     */
+    public int $s {
+        get => $this->interval->s;
+    }
+
+    /**
+     * Microseconds as a fraction of a second
+     */
+    public float $f {
+        get => $this->interval->f;
+    }
+
+    /**
+     * 1 if the interval is negative
+     */
+    public int $invert {
+        get => $this->interval->invert;
+    }
+
+    /**
+     * Total days if created from diff(), false otherwise
+     */
+    public int|false $days {
+        get => $this->interval->days;
+    }
+
+    // phpcs:enable
 
     /**
      * Create a new ChronosInterval instance.
@@ -55,7 +112,6 @@ class ChronosInterval implements Stringable
      * Create an interval from a specification string.
      *
      * @param string $spec An interval specification (e.g., 'P1Y2M3D').
-     * @return static
      */
     public static function create(string $spec): static
     {
@@ -73,7 +129,6 @@ class ChronosInterval implements Stringable
      * @param int|null $minutes Minutes
      * @param int|null $seconds Seconds
      * @param int|null $microseconds Microseconds
-     * @return static
      */
     public static function createFromValues(
         ?int $years = null,
@@ -103,7 +158,6 @@ class ChronosInterval implements Stringable
      * Create an interval from a DateInterval instance.
      *
      * @param \DateInterval $interval The interval to wrap.
-     * @return static
      */
     public static function instance(DateInterval $interval): static
     {
@@ -117,18 +171,12 @@ class ChronosInterval implements Stringable
      * relative date/time formats like "1 year + 2 days" or "3 months".
      *
      * @param string $datetime A relative date/time string.
-     * @return static
-     * @throws \InvalidArgumentException If the string cannot be parsed.
+     * @throws \DateMalformedStringException If an invalid string is passed
      * @see https://www.php.net/manual/en/dateinterval.createfromdatestring.php
      */
     public static function createFromDateString(string $datetime): static
     {
-        $interval = DateInterval::createFromDateString($datetime);
-        if ($interval === false) {
-            throw new InvalidArgumentException('Unable to parse interval string: ' . $datetime);
-        }
-
-        return new static($interval);
+        return new static(DateInterval::createFromDateString($datetime));
     }
 
     /**
@@ -136,8 +184,6 @@ class ChronosInterval implements Stringable
      *
      * Use this when you need to pass the interval to code that expects
      * a native DateInterval.
-     *
-     * @return \DateInterval
      */
     public function toNative(): DateInterval
     {
@@ -146,8 +192,6 @@ class ChronosInterval implements Stringable
 
     /**
      * Format the interval as an ISO 8601 duration string.
-     *
-     * @return string
      */
     public function toIso8601String(): string
     {
@@ -175,7 +219,7 @@ class ChronosInterval implements Stringable
             if ($this->interval->s || $this->interval->f) {
                 $seconds = (string)$this->interval->s;
                 if ($this->interval->f) {
-                    $fraction = rtrim(sprintf('%06d', (int)round($this->interval->f * 1000000)), '0');
+                    $fraction = rtrim(sprintf('%06d', (int)round($this->interval->f * 1_000_000.0)), '0');
                     if ($fraction !== '') {
                         $seconds .= '.' . $fraction;
                     }
@@ -196,7 +240,6 @@ class ChronosInterval implements Stringable
      * Format the interval using DateInterval::format().
      *
      * @param string $format The format string.
-     * @return string
      * @see https://www.php.net/manual/en/dateinterval.format.php
      */
     public function format(string $format): string
@@ -210,8 +253,6 @@ class ChronosInterval implements Stringable
      * Note: This calculation assumes 30 days per month and 365 days per year,
      * which is an approximation. For precise calculations, use diff() between
      * specific dates.
-     *
-     * @return int
      */
     public function totalSeconds(): int
     {
@@ -231,8 +272,6 @@ class ChronosInterval implements Stringable
      * If the interval was created from a diff(), this returns the exact
      * total days. Otherwise, it approximates using 30 days per month
      * and 365 days per year.
-     *
-     * @return int
      */
     public function totalDays(): int
     {
@@ -249,8 +288,6 @@ class ChronosInterval implements Stringable
 
     /**
      * Check if this interval is negative.
-     *
-     * @return bool
      */
     public function isNegative(): bool
     {
@@ -259,8 +296,6 @@ class ChronosInterval implements Stringable
 
     /**
      * Check if this interval is zero (no duration).
-     *
-     * @return bool
      */
     public function isZero(): bool
     {
@@ -282,9 +317,8 @@ class ChronosInterval implements Stringable
      * Intervals marked as inverted (negative) are subtracted instead of added.
      *
      * @param \DateInterval|\Cake\Chronos\ChronosInterval $interval The interval to add.
-     * @return static
      */
-    public function add(DateInterval|ChronosInterval $interval): static
+    public function add(DateInterval|self $interval): static
     {
         return $this->combine($interval, 1);
     }
@@ -298,9 +332,8 @@ class ChronosInterval implements Stringable
      * Intervals marked as inverted (negative) are added instead of subtracted.
      *
      * @param \DateInterval|\Cake\Chronos\ChronosInterval $interval The interval to subtract.
-     * @return static
      */
-    public function sub(DateInterval|ChronosInterval $interval): static
+    public function sub(DateInterval|self $interval): static
     {
         return $this->combine($interval, -1);
     }
@@ -310,11 +343,10 @@ class ChronosInterval implements Stringable
      *
      * @param \DateInterval|\Cake\Chronos\ChronosInterval $interval The other interval.
      * @param int $direction 1 to add the other interval, -1 to subtract it.
-     * @return static
      */
-    protected function combine(DateInterval|ChronosInterval $interval, int $direction): static
+    protected function combine(DateInterval|self $interval, int $direction): static
     {
-        if ($interval instanceof ChronosInterval) {
+        if ($interval instanceof self) {
             $interval = $interval->toNative();
         }
 
@@ -353,8 +385,6 @@ class ChronosInterval implements Stringable
      *
      * Returns a relative date/time string that can be used with strtotime()
      * or DateInterval::createFromDateString().
-     *
-     * @return string
      */
     public function toDateString(): string
     {
@@ -397,33 +427,10 @@ class ChronosInterval implements Stringable
 
     /**
      * Return the interval as an ISO 8601 duration string.
-     *
-     * @return string
      */
     public function __toString(): string
     {
         return $this->toIso8601String();
-    }
-
-    /**
-     * Allow read access to DateInterval properties.
-     *
-     * @param string $name Property name.
-     */
-    public function __get(string $name): mixed
-    {
-        return $this->interval->{$name};
-    }
-
-    /**
-     * Check if a DateInterval property exists.
-     *
-     * @param string $name Property name.
-     * @return bool
-     */
-    public function __isset(string $name): bool
-    {
-        return isset($this->interval->{$name});
     }
 
     /**

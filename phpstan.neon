@@ -1,7 +1,10 @@
+includes:
+	- phpstan-baseline.neon
+
 parameters:
 	level: 8
 	phpVersion:
-		min: 80100
+		min: 80500
 		max: 80599
 	treatPhpDocTypesAsCertain: false
 	bootstrapFiles:
@@ -9,21 +12,5 @@ parameters:
 	paths:
 		- src/
 	ignoreErrors:
-		- identifier: missingType.iterableValue
 		- identifier: property.readOnlyByPhpDocDefaultValue
 		- identifier: property.readOnlyByPhpDocAssignNotInConstructor
-		-
-			message: "#^Call to an undefined static method DateTimeImmutable\\:\\:createFromTimestamp\\(\\)\\.$#"
-			count: 1
-			path: src/Chronos.php
-		-
-			message: "#with generic class DatePeriod but does not specify its types: TDate, TEnd, TRecurrences$#"
-			count: 1
-			path: src/ChronosPeriod.php
-		-
-			message: "#with generic class DatePeriod but does not specify its types: TDate, TEnd, TRecurrences$#"
-			count: 1
-			path: src/ChronosDatePeriod.php
-		-
-			identifier: method.childReturnType
-			path: src/Chronos.php
