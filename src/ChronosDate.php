@@ -343,10 +343,10 @@ class ChronosDate implements Stringable
         $parsed = date_parse((string)preg_replace('/@-?\d+(?:\.\d+)?/', ' ', $modifier));
         $relative = $parsed['relative'] ?? [];
         if (
-            ($relative['hour'] ?? 0) !== 0 ||
-            ($relative['minute'] ?? 0) !== 0 ||
-            ($relative['second'] ?? 0) !== 0 ||
-            preg_match(
+            ($relative['hour'] ?? 0) !== 0
+            || ($relative['minute'] ?? 0) !== 0
+            || ($relative['second'] ?? 0) !== 0
+            || preg_match(
                 '/(?<![[:alpha:]])(?:milliseconds?|microseconds?|msecs?|usecs?|µsecs?|ms|µs)(?![[:alpha:]])/iu',
                 $modifier,
             )

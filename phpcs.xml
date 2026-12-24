@@ -9,9 +9,5 @@
     <file>src/</file>
     <file>tests/</file>
 
-    <rule ref="CakePHP.Commenting.FunctionComment.Missing">
-        <severity>0</severity>
-    </rule>
-
     <arg name="extensions" value="php"/>
 </ruleset>

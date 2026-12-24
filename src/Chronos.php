@@ -856,11 +856,11 @@ class Chronos extends DateTimeImmutable implements Stringable
 
         $formatted = '';
         if (
-            isset($values['year'], $values['month'], $values['day']) &&
-            (
-                is_numeric($values['year']) &&
-                is_numeric($values['month']) &&
-                is_numeric($values['day'])
+            isset($values['year'], $values['month'], $values['day'])
+            && (
+                is_numeric($values['year'])
+                && is_numeric($values['month'])
+                && is_numeric($values['day'])
             )
         ) {
             $formatted .= sprintf('%04d-%02d-%02d ', $values['year'], $values['month'], $values['day']);
