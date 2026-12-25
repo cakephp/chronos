@@ -257,6 +257,24 @@ class StartEndOfTest extends TestCase
         $this->assertDateTime($dt2, 2004, 12, 31, 12, 30, 30);
     }
 
+    public function testAverageKeepsMicroseconds(): void
+    {
+        $dt1 = Chronos::parse('2024-01-01 00:00:00.200000');
+        $dt2 = Chronos::parse('2024-01-01 00:00:01.600000');
+
+        $this->assertSame('2024-01-01 00:00:00.900000', $dt1->average($dt2)->format('Y-m-d H:i:s.u'));
+        $this->assertSame('2024-01-01 00:00:00.900000', $dt2->average($dt1)->format('Y-m-d H:i:s.u'));
+    }
+
+    public function testAverageAcrossDaylightSavingTime(): void
+    {
+        $dt1 = Chronos::parse('2024-03-10 00:00:00', 'America/New_York');
+        $dt2 = Chronos::parse('2024-03-10 23:00:00', 'America/New_York');
+
+        $this->assertSame('2024-03-10T12:00:00-04:00', $dt1->average($dt2)->toIso8601String());
+        $this->assertSame('2024-03-10T12:00:00-04:00', $dt2->average($dt1)->toIso8601String());
+    }
+
     public function testStartOfDecadeFromYearBelowThousand(): void
     {
         $dt = Chronos::create(100, 6, 15)->startOfDecade();

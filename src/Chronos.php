@@ -2110,12 +2110,12 @@ class Chronos extends DateTimeImmutable implements Stringable
     public function closest(DateTimeInterface $first, DateTimeInterface $second, DateTimeInterface ...$others): static
     {
         $winner = $first;
-        $closestDiffInSeconds = $this->diffInSeconds($first);
+        $closestDiff = $this->absoluteDiff($first);
         foreach ([$second, ...$others] as $other) {
-            $otherDiffInSeconds = $this->diffInSeconds($other);
-            if ($otherDiffInSeconds < $closestDiffInSeconds) {
+            $otherDiff = $this->absoluteDiff($other);
+            if ($otherDiff < $closestDiff) {
                 $winner = $other;
-                $closestDiffInSeconds = $otherDiffInSeconds;
+                $closestDiff = $otherDiff;
             }
         }
 
@@ -2137,12 +2137,12 @@ class Chronos extends DateTimeImmutable implements Stringable
     public function farthest(DateTimeInterface $first, DateTimeInterface $second, DateTimeInterface ...$others): static
     {
         $winner = $first;
-        $farthestDiffInSeconds = $this->diffInSeconds($first);
+        $farthestDiff = $this->absoluteDiff($first);
         foreach ([$second, ...$others] as $other) {
-            $otherDiffInSeconds = $this->diffInSeconds($other);
-            if ($otherDiffInSeconds > $farthestDiffInSeconds) {
+            $otherDiff = $this->absoluteDiff($other);
+            if ($otherDiff > $farthestDiff) {
                 $winner = $other;
-                $farthestDiffInSeconds = $otherDiffInSeconds;
+                $farthestDiff = $otherDiff;
             }
         }
 
@@ -2214,7 +2214,12 @@ class Chronos extends DateTimeImmutable implements Stringable
     {
         $other ??= static::now($this->tz);
 
-        return $this->addSeconds((int)($this->diffInSeconds($other, false) / 2));
+        $seconds = $this->diffInSeconds($other, false);
+        $microseconds = $seconds % 2 * 1_000_000 + (int)$other->format('u') - (int)$this->format('u');
+
+        return $this
+            ->addElapsedSeconds(intdiv($seconds, 2))
+            ->modify(sprintf('%+d microseconds', intdiv($microseconds, 2)));
     }
 
     /**
@@ -2798,6 +2803,24 @@ class Chronos extends DateTimeImmutable implements Stringable
         $value = $other->getTimestamp() - $this->getTimestamp();
 
         return $absolute ? abs($value) : $value;
+    }
+
+    /**
+     * Get the absolute difference as seconds and microseconds
+     *
+     * The parts are not combined, as the difference to `maxValue()` in
+     * microseconds would not fit in an integer.
+     *
+     * @param \DateTimeInterface $other The instance to difference from.
+     * @return array{int, int}
+     */
+    protected function absoluteDiff(DateTimeInterface $other): array
+    {
+        [$start, $end] = $other < $this ? [$other, $this] : [$this, $other];
+        $seconds = $end->getTimestamp() - $start->getTimestamp();
+        $microseconds = (int)$end->format('u') - (int)$start->format('u');
+
+        return $microseconds < 0 ? [$seconds - 1, $microseconds + 1_000_000] : [$seconds, $microseconds];
     }
 
     /**
