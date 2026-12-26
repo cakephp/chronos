@@ -360,4 +360,53 @@ class DiffTest extends TestCase
             $this->assertSame('0 seconds', ChronosDate::parse(Chronos::now())->diffForHumans(null, true));
         });
     }
+
+    /**
+     * Timezones and dates where midnight doesn't exist, or happens twice
+     *
+     * @return array
+     */
+    public static function clockChangeAtMidnightProvider(): array
+    {
+        return [
+            ['Africa/Cairo', '2024-04-26', '2024-04-27'],
+            ['America/Santiago', '2024-09-08', '2024-09-09'],
+            ['Asia/Beirut', '2022-03-27', '2022-03-28'],
+            ['America/Havana', '2024-03-10', '2024-03-11'],
+            ['America/Havana', '2024-11-03', '2024-11-04'],
+        ];
+    }
+
+    #[DataProvider('clockChangeAtMidnightProvider')]
+    public function testDiffWithClockChangeAtMidnight(string $timezone, string $first, string $second): void
+    {
+        $this->withTimezone($timezone, function () use ($first, $second): void {
+            $first = new ChronosDate($first);
+            $second = new ChronosDate($second);
+
+            $this->assertDateInterval($first->diff($second), 0, 0, 1, 0, 0, 0);
+            $this->assertSame(1, $first->diffInDays($second));
+            $this->assertSame(-1, $second->diffInDays($first, false));
+            $this->assertSame(1, $first->diffInWeeks($first->addDays(7)));
+            $this->assertSame(1, $first->diffInMonths($first->addMonths(1)));
+            $this->assertSame(1, $first->diffInYears($first->addYears(1)));
+            $this->assertSame('1 day before', $first->diffForHumans($second));
+        });
+    }
+
+    #[DataProvider('clockChangeAtMidnightProvider')]
+    public function testDiffFilteredWithClockChangeAtMidnight(string $timezone, string $first, string $second): void
+    {
+        $this->withTimezone($timezone, function () use ($first, $second): void {
+            $dates = [];
+            $count = (new ChronosDate($first))->diffInDaysFiltered(function (ChronosDate $date) use (&$dates): bool {
+                $dates[] = (string)$date;
+
+                return true;
+            }, new ChronosDate($second));
+
+            $this->assertSame(2, $count);
+            $this->assertSame([$first, $second], $dates);
+        });
+    }
 }

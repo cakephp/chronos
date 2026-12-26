@@ -220,4 +220,34 @@ class ComparisonTest extends TestCase
         $Farthest = $instance->farthest($dt1, $dt2, $dt3, $dt4, $dt5);
         $this->assertSame($dt5, $Farthest);
     }
+
+    public function testCompareWithMidnightHappeningTwice(): void
+    {
+        // Clocks went back from 01:00 to 00:00
+        $this->withTimezone('America/Havana', function (): void {
+            $date = new ChronosDate('2024-11-03');
+            foreach ([$date->addDays(1)->subDays(1), $date->subDays(1)->addDays(1)] as $same) {
+                $this->assertSame('2024-11-03', (string)$same);
+                $this->assertTrue($date->equals($same));
+                $this->assertFalse($date->notEquals($same));
+                $this->assertFalse($date->greaterThan($same));
+                $this->assertFalse($date->lessThan($same));
+                $this->assertTrue($date->greaterThanOrEquals($same));
+                $this->assertTrue($date->lessThanOrEquals($same));
+                $this->assertTrue($date->between($same, $same));
+            }
+        });
+    }
+
+    public function testCompareAfterChangingDefaultTimezone(): void
+    {
+        $toronto = new ChronosDate('2024-06-15');
+        $this->withTimezone('Asia/Tokyo', function () use ($toronto): void {
+            $tokyo = new ChronosDate('2024-06-15');
+            $this->assertTrue($toronto->equals($tokyo));
+            $this->assertFalse($toronto->greaterThan($tokyo));
+            $this->assertSame(0, $toronto->diffInDays($tokyo));
+            $this->assertSame(1, $toronto->diffInDays($tokyo->addDays(1)));
+        });
+    }
 }
