@@ -366,6 +366,26 @@ class IsTest extends TestCase
         $this->assertTrue((new Chronos('+1 month'))->isWithinNext('1 month'));
     }
 
+    public function testDateWasWithinLast(): void
+    {
+        $this->wrapWithTestNow(function (): void {
+            $this->assertTrue((new ChronosDate('2024-04-26'))->wasWithinLast('1 day'));
+            $this->assertTrue((new ChronosDate('2024-04-25'))->wasWithinLast('1 day'));
+            $this->assertFalse((new ChronosDate('2024-04-24'))->wasWithinLast('1 day'));
+            $this->assertFalse((new ChronosDate('2024-04-27'))->wasWithinLast('1 day'));
+        }, new Chronos('2024-04-26 12:00:00'));
+    }
+
+    public function testDateIsWithinNext(): void
+    {
+        $this->wrapWithTestNow(function (): void {
+            $this->assertTrue((new ChronosDate('2024-04-26'))->isWithinNext('1 day'));
+            $this->assertTrue((new ChronosDate('2024-04-27'))->isWithinNext('1 day'));
+            $this->assertFalse((new ChronosDate('2024-04-28'))->isWithinNext('1 day'));
+            $this->assertFalse((new ChronosDate('2024-04-25'))->isWithinNext('1 day'));
+        }, new Chronos('2024-04-26 12:00:00'));
+    }
+
     #[TestWith([1, true, false])]
     #[TestWith([2, true, false])]
     #[TestWith([3, true, false])]
