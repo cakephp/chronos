@@ -51,8 +51,6 @@
   </file>
   <file src="src/ChronosInterval.php">
     <InvalidOperand>
-      <code><![CDATA[$left * $this->interval->{$unit}]]></code>
-      <code><![CDATA[$right * $interval->{$unit}]]></code>
       <code><![CDATA[$this->interval->f * 1000000]]></code>
     </InvalidOperand>
   </file>

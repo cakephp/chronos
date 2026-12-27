@@ -864,10 +864,25 @@ class Chronos extends DateTimeImmutable implements Stringable
         $instance = new DateInterval($spec);
 
         if ($microseconds) {
-            $instance->f = $microseconds / 1000000;
+            $instance->f = static::microsecondsToFraction($microseconds);
         }
 
         return $instance;
+    }
+
+    /**
+     * Convert microseconds to the fraction of a second used by `DateInterval::$f`.
+     *
+     * PHP truncates the assigned value to whole microseconds, so without the
+     * offset values such as 0.000249 lose a microsecond.
+     *
+     * @param int $microseconds The number of microseconds.
+     * @return float
+     * @internal
+     */
+    public static function microsecondsToFraction(int $microseconds): float
+    {
+        return ((float)$microseconds + (float)($microseconds <=> 0) * 0.1) / 1000000.0;
     }
 
     /**
