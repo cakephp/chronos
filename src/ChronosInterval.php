@@ -151,6 +151,20 @@ class ChronosInterval implements Stringable
      */
     public function toIso8601String(): string
     {
+        // Relative strings such as "1 day ago" give negative units. ISO 8601 has
+        // no negative units, so express them with a leading "-" (e.g. "-P1D").
+        $units = ['y', 'm', 'd', 'h', 'i', 's', 'f'];
+        $values = array_map(fn(string $unit): float|int => $this->interval->{$unit}, $units);
+        if (max($values) <= 0 && min($values) < 0) {
+            $interval = clone $this->interval;
+            foreach ($units as $unit) {
+                $interval->{$unit} = -$interval->{$unit};
+            }
+            $interval->invert = $interval->invert ? 0 : 1;
+
+            return (new static($interval))->toIso8601String();
+        }
+
         $spec = 'P';
 
         if ($this->interval->y) {

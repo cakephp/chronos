@@ -97,6 +97,16 @@ class ChronosIntervalTest extends TestCase
         $this->assertStringStartsWith('-P', $interval->toIso8601String());
     }
 
+    public function testToIso8601StringNegativeUnits(): void
+    {
+        $interval = ChronosInterval::createFromDateString('1 day ago');
+        $this->assertSame('-P1D', $interval->toIso8601String());
+
+        $interval = ChronosInterval::createFromDateString('-2 hours -30 minutes');
+        $this->assertSame('-PT2H30M', $interval->toIso8601String());
+        $this->assertSame(-9000, $interval->totalSeconds());
+    }
+
     public function testToString(): void
     {
         $interval = ChronosInterval::create('P1Y2M');
