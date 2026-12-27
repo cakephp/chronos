@@ -857,7 +857,7 @@ class Chronos extends DateTimeImmutable implements Stringable
             }
         }
 
-        if ($microseconds && $spec === 'P') {
+        if ($spec === 'P') {
             $spec .= 'T0S';
         }
 

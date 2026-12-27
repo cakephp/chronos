@@ -339,6 +339,15 @@ class ChronosIntervalTest extends TestCase
         $this->assertTrue($result->isNegative());
     }
 
+    public function testCreateFromZeroValues(): void
+    {
+        $interval = ChronosInterval::createFromValues(minutes: 0, seconds: 0);
+        $this->assertTrue($interval->isZero());
+        $this->assertSame('PT0S', $interval->toIso8601String());
+
+        $this->assertTrue(ChronosInterval::createFromValues()->isZero());
+    }
+
     public function testToDateString(): void
     {
         $interval = ChronosInterval::create('P1Y2M3DT4H5M6S');
