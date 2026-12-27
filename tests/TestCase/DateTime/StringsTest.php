@@ -18,6 +18,7 @@ namespace Cake\Chronos\Test\TestCase\DateTime;
 use Cake\Chronos\Chronos;
 use Cake\Chronos\Test\TestCase\TestCase;
 use DateTime;
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class StringsTest extends TestCase
@@ -243,5 +244,17 @@ class StringsTest extends TestCase
         $this->assertSame($c->format(DATE_ATOM), $native->format(DATE_ATOM));
         $this->assertEquals($c->getTimezone(), $native->getTimezone());
         $this->assertEquals($c->format('u'), $native->format('u'));
+    }
+
+    public function testToNativePreservesBothOccurrencesOfRepeatedHour(): void
+    {
+        foreach (['-04:00', '-05:00'] as $offset) {
+            $time = Chronos::parse('2024-11-03T01:30:00.123456' . $offset)->setTimezone('America/New_York');
+            $native = $time->toNative();
+
+            $this->assertSame(DateTimeImmutable::class, $native::class);
+            $this->assertSame($time->format('U.u'), $native->format('U.u'));
+            $this->assertSame('America/New_York', $native->getTimezone()->getName());
+        }
     }
 }
