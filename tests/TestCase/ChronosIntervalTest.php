@@ -348,6 +348,36 @@ class ChronosIntervalTest extends TestCase
         $this->assertTrue(ChronosInterval::createFromValues()->isZero());
     }
 
+    public function testAddCarriesMicroseconds(): void
+    {
+        $interval = ChronosInterval::createFromValues(microseconds: 600000);
+
+        $result = $interval->add($interval);
+        $this->assertSame('PT1.2S', $result->toIso8601String());
+        $this->assertSame(1, $result->totalSeconds());
+    }
+
+    public function testSubBorrowsFromSeconds(): void
+    {
+        $tenth = ChronosInterval::createFromValues(microseconds: 100000);
+
+        $result = ChronosInterval::createFromValues(seconds: 1)->sub($tenth);
+        $this->assertSame('PT0.9S', $result->toIso8601String());
+
+        $result = $tenth->sub(ChronosInterval::createFromValues(seconds: 1));
+        $this->assertSame('-PT0.9S', $result->toIso8601String());
+
+        $result = $tenth->add($tenth)->add($tenth)->sub($tenth)->sub($tenth)->sub($tenth);
+        $this->assertTrue($result->isZero());
+    }
+
+    public function testMicrosecondsAreExact(): void
+    {
+        $interval = ChronosInterval::createFromValues(microseconds: 249);
+        $this->assertSame('249', $interval->format('%f'));
+        $this->assertSame('498', $interval->add($interval)->format('%f'));
+    }
+
     public function testToDateString(): void
     {
         $interval = ChronosInterval::create('P1Y2M3DT4H5M6S');

@@ -322,9 +322,17 @@ class ChronosInterval implements Stringable
         $right = $direction * ($interval->invert ? -1 : 1);
 
         $values = [];
-        foreach (['y', 'm', 'd', 'h', 'i', 's', 'f'] as $unit) {
+        foreach (['y', 'm', 'd', 'h', 'i', 's'] as $unit) {
             $values[$unit] = $left * $this->interval->{$unit} + $right * $interval->{$unit};
         }
+
+        // Carry between seconds and their fraction, so that the fraction
+        // stays below one second and has the same sign as the seconds.
+        $microseconds = $values['s'] * 1000000
+            + $left * (int)round($this->interval->f * 1000000.0)
+            + $right * (int)round($interval->f * 1000000.0);
+        $values['s'] = intdiv($microseconds, 1000000);
+        $values['f'] = $microseconds % 1000000;
 
         // Express an all negative result as an inverted interval so the output is
         // canonical (e.g. "-PT1H" rather than the invalid "PT-1H"). Mixed-sign
@@ -332,17 +340,17 @@ class ChronosInterval implements Stringable
         $invert = 0;
         if (max($values) <= 0 && min($values) < 0) {
             $invert = 1;
-            $values = array_map(fn(float|int $value): float|int => -$value, $values);
+            $values = array_map(fn(int $value): int => -$value, $values);
         }
 
         $result = new DateInterval('P0D');
-        $result->y = (int)$values['y'];
-        $result->m = (int)$values['m'];
-        $result->d = (int)$values['d'];
-        $result->h = (int)$values['h'];
-        $result->i = (int)$values['i'];
-        $result->s = (int)$values['s'];
-        $result->f = (float)$values['f'];
+        $result->y = $values['y'];
+        $result->m = $values['m'];
+        $result->d = $values['d'];
+        $result->h = $values['h'];
+        $result->i = $values['i'];
+        $result->s = $values['s'];
+        $result->f = Chronos::microsecondsToFraction($values['f']);
         $result->invert = $invert;
 
         return new static($result);
