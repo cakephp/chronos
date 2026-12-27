@@ -2881,7 +2881,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      */
     public function toNative(): DateTimeImmutable
     {
-        return new DateTimeImmutable($this->format('Y-m-d H:i:s.u'), $this->getTimezone());
+        return DateTimeImmutable::createFromInterface($this);
     }
 
     /**
