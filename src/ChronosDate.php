@@ -409,7 +409,22 @@ class ChronosDate implements Stringable
      */
     public function diff(ChronosDate $target, bool $absolute = false): DateInterval
     {
-        return $this->native->diff($target->native, $absolute);
+        return $this->toUtc()->diff($target->toUtc(), $absolute);
+    }
+
+    /**
+     * Returns midnight of this date in UTC, to compare dates and count the days between them.
+     *
+     * In other timezones, midnight doesn't exist or happens twice on the days when some of
+     * them change their clocks, such as 2024-04-26 in Africa/Cairo, which starts at 01:00.
+     *
+     * @return \DateTimeImmutable
+     */
+    protected function toUtc(): DateTimeImmutable
+    {
+        return (new DateTimeImmutable('now', new DateTimeZone('UTC')))
+            ->setDate($this->year, $this->month, $this->day)
+            ->setTime(0, 0);
     }
 
     /**
@@ -1039,7 +1054,7 @@ class ChronosDate implements Stringable
      */
     public function equals(ChronosDate $other): bool
     {
-        return $this->native == $other->native;
+        return $this->toUtc() == $other->toUtc();
     }
 
     /**
@@ -1061,7 +1076,7 @@ class ChronosDate implements Stringable
      */
     public function greaterThan(ChronosDate $other): bool
     {
-        return $this->native > $other->native;
+        return $this->toUtc() > $other->toUtc();
     }
 
     /**
@@ -1072,7 +1087,7 @@ class ChronosDate implements Stringable
      */
     public function greaterThanOrEquals(ChronosDate $other): bool
     {
-        return $this->native >= $other->native;
+        return $this->toUtc() >= $other->toUtc();
     }
 
     /**
@@ -1083,7 +1098,7 @@ class ChronosDate implements Stringable
      */
     public function lessThan(ChronosDate $other): bool
     {
-        return $this->native < $other->native;
+        return $this->toUtc() < $other->toUtc();
     }
 
     /**
@@ -1094,7 +1109,7 @@ class ChronosDate implements Stringable
      */
     public function lessThanOrEquals(ChronosDate $other): bool
     {
-        return $this->native <= $other->native;
+        return $this->toUtc() <= $other->toUtc();
     }
 
     /**
@@ -1416,9 +1431,8 @@ class ChronosDate implements Stringable
     {
         $now = new static(new Chronos());
         $interval = $now->modify('-' . $timeInterval);
-        $thisTime = $this->format('U');
 
-        return $thisTime >= $interval->format('U') && $thisTime <= $now->format('U');
+        return $this->greaterThanOrEquals($interval) && $this->lessThanOrEquals($now);
     }
 
     /**
@@ -1432,9 +1446,8 @@ class ChronosDate implements Stringable
     {
         $now = new static(new Chronos());
         $interval = $now->modify('+' . $timeInterval);
-        $thisTime = $this->format('U');
 
-        return $thisTime <= $interval->format('U') && $thisTime >= $now->format('U');
+        return $this->lessThanOrEquals($interval) && $this->greaterThanOrEquals($now);
     }
 
     /**
@@ -1475,16 +1488,16 @@ class ChronosDate implements Stringable
         $end = $other ?? new ChronosDate(Chronos::now());
         $inverse = false;
 
-        if ($end < $start) {
+        if ($end->lessThan($start)) {
             $start = $end;
             $end = $this;
             $inverse = true;
         }
         // Hack around PHP's DatePeriod not counting equal dates at midnight as
         // within the range. Sadly INCLUDE_END_DATE doesn't land until 8.2
-        $endTime = $end->native->modify('+1 second');
+        $endTime = $end->toUtc()->modify('+1 second');
 
-        $period = new DatePeriod($start->native, $interval, $endTime, $options);
+        $period = new DatePeriod($start->toUtc(), $interval, $endTime, $options);
         $vals = array_filter(iterator_to_array($period), function (DateTimeInterface $date) use ($callback) {
             return $callback(static::parse($date));
         });

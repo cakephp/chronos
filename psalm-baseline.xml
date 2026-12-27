@@ -31,9 +31,6 @@
       <code><![CDATA[$timezone]]></code>
       <code><![CDATA[$timezone]]></code>
     </ArgumentTypeCoercion>
-    <PossiblyUnusedReturnValue>
-      <code><![CDATA[string|float|int|bool]]></code>
-    </PossiblyUnusedReturnValue>
   </file>
   <file src="src/ChronosDatePeriod.php">
     <InvalidNullableReturnType>
