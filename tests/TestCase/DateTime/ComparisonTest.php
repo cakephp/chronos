@@ -280,6 +280,18 @@ class ComparisonTest extends TestCase
         $this->assertInstanceOf(Chronos::class, $closest);
     }
 
+    public function testClosestAndFarthestCompareMicroseconds(): void
+    {
+        $instance = Chronos::parse('2024-01-01 00:00:00.900000');
+        $sameSecond = Chronos::parse('2024-01-01 00:00:00.100000');
+        $nextSecond = Chronos::parse('2024-01-01 00:00:01.000000');
+
+        $this->assertSame($nextSecond, $instance->closest($sameSecond, $nextSecond));
+        $this->assertSame($nextSecond, $instance->closest($nextSecond, $sameSecond));
+        $this->assertSame($sameSecond, $instance->farthest($sameSecond, $nextSecond));
+        $this->assertSame($sameSecond, $instance->farthest($nextSecond, $sameSecond));
+    }
+
     public function testClosestWithEquals(): void
     {
         $instance = Chronos::create(2015, 5, 28, 12, 0, 0);
