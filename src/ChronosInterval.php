@@ -221,9 +221,9 @@ class ChronosInterval implements Stringable
     /**
      * Get the total number of seconds in the interval.
      *
-     * Note: This calculation assumes 30 days per month and 365 days per year,
-     * which is an approximation. For precise calculations, use diff() between
-     * specific dates.
+     * If the interval was created from a diff(), this uses the exact number
+     * of days. Otherwise, it approximates using 30 days per month and
+     * 365 days per year.
      *
      * @return int
      */
@@ -232,9 +232,14 @@ class ChronosInterval implements Stringable
         $seconds = $this->interval->s;
         $seconds += $this->interval->i * 60;
         $seconds += $this->interval->h * 3600;
-        $seconds += $this->interval->d * 86400;
-        $seconds += $this->interval->m * 30 * 86400;
-        $seconds += $this->interval->y * 365 * 86400;
+
+        if ($this->interval->days !== false) {
+            $seconds += $this->interval->days * 86400;
+        } else {
+            $seconds += $this->interval->d * 86400;
+            $seconds += $this->interval->m * 30 * 86400;
+            $seconds += $this->interval->y * 365 * 86400;
+        }
 
         return $this->interval->invert ? -$seconds : $seconds;
     }

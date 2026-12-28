@@ -125,6 +125,25 @@ class ChronosIntervalTest extends TestCase
         $this->assertSame(5400, $interval->totalSeconds());
     }
 
+    public function testTotalSecondsFromDiff(): void
+    {
+        $start = new Chronos('2024-01-15 10:00:00');
+        $end = new Chronos('2025-03-01 12:30:00');
+
+        $interval = ChronosInterval::instance($start->diff($end));
+        $this->assertSame(411, $interval->totalDays());
+        $this->assertSame(411 * 86400 + 9000, $interval->totalSeconds());
+
+        $interval = ChronosInterval::instance($end->diff($start));
+        $this->assertSame(-(411 * 86400 + 9000), $interval->totalSeconds());
+    }
+
+    public function testTotalSecondsApproximatesMonthsAndYears(): void
+    {
+        $interval = ChronosInterval::create('P1Y2M3D');
+        $this->assertSame((365 + 60 + 3) * 86400, $interval->totalSeconds());
+    }
+
     public function testTotalDays(): void
     {
         $interval = ChronosInterval::create('P10D');
