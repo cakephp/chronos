@@ -426,6 +426,17 @@ class IsTest extends TestCase
         $this->assertFalse((new Chronos('-1 weeks'))->wasWithinLast('1 day'));
     }
 
+    public function testWasWithinLastMultipleUnits(): void
+    {
+        Chronos::setTestNow('2024-04-26 12:00:00');
+
+        $this->assertTrue((new Chronos('2024-04-26 10:30:00'))->wasWithinLast('1 hour 30 minutes'));
+        $this->assertFalse((new Chronos('2024-04-26 10:29:59'))->wasWithinLast('1 hour 30 minutes'));
+        $this->assertTrue((new Chronos('2024-04-26 10:30:00'))->wasWithinLast('1hour30min'));
+        $this->assertTrue((new Chronos('2024-03-23 09:00:00'))->wasWithinLast('1 month, 3 days, 3 hours'));
+        $this->assertFalse((new Chronos('2024-03-23 08:59:59'))->wasWithinLast('1 month, 3 days, 3 hours'));
+    }
+
     public function testIsWithinNext(): void
     {
         $this->assertFalse((new Chronos('-1 day'))->isWithinNext('1 day'));

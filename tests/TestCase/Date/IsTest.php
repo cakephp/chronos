@@ -376,6 +376,14 @@ class IsTest extends TestCase
         }, new Chronos('2024-04-26 12:00:00'));
     }
 
+    public function testDateWasWithinLastMultipleUnits(): void
+    {
+        $this->wrapWithTestNow(function (): void {
+            $this->assertTrue((new ChronosDate('2024-03-12'))->wasWithinLast('1 month 2 weeks'));
+            $this->assertFalse((new ChronosDate('2024-03-11'))->wasWithinLast('1 month 2 weeks'));
+        }, new Chronos('2024-04-26 12:00:00'));
+    }
+
     public function testDateIsWithinNext(): void
     {
         $this->wrapWithTestNow(function (): void {
