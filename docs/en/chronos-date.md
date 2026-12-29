@@ -152,8 +152,6 @@ $array = $date->toArray();
 //     'year' => 2015,
 //     'month' => 12,
 //     'day' => 25,
-//     'dayOfWeek' => 5,
-//     'dayOfYear' => 359,
 // ]
 ```
 
