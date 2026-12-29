@@ -55,7 +55,7 @@ echo $time->toWeek();     // 52
 You can convert Chronos instances to an array of components:
 
 ```php
-$time = new Chronos('2015-12-25 14:30:45.123456');
+$time = new Chronos('2015-12-25 14:30:45.123456', 'UTC');
 $array = $time->toArray();
 // [
 //     'year' => 2015,
@@ -65,8 +65,6 @@ $array = $time->toArray();
 //     'minute' => 30,
 //     'second' => 45,
 //     'microsecond' => 123456,
-//     'dayOfWeek' => 5,
-//     'dayOfYear' => 359,
 //     'timezone' => 'UTC',
 // ]
 ```
@@ -76,7 +74,7 @@ This also works with `ChronosDate` and `ChronosTime`:
 ```php
 $date = new ChronosDate('2015-12-25');
 $date->toArray();
-// ['year' => 2015, 'month' => 12, 'day' => 25, 'dayOfWeek' => 5, 'dayOfYear' => 359]
+// ['year' => 2015, 'month' => 12, 'day' => 25]
 
 $time = new ChronosTime('14:30:45.123456');
 $time->toArray();
@@ -103,8 +101,8 @@ Other properties that can be accessed:
 - `timezone` - The DateTimeZone instance
 - `timezoneName` - Timezone name string
 - `dayOfWeek` - 1 (Monday) through 7 (Sunday)
-- `dayOfMonth` - 1 through 31
-- `dayOfYear` - 1 through 366
+- `day` - Day of the month, 1 through 31
+- `dayOfYear` - 0 on January 1 through 364 on December 31 (365 in leap years)
 - `daysInMonth` - 28 through 31
 - `timestamp` - Unix timestamp
 - `quarter` - 1 through 4
