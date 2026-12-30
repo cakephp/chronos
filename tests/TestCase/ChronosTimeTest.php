@@ -17,7 +17,9 @@ namespace Cake\Chronos\Test\TestCase;
 use Cake\Chronos\Chronos;
 use Cake\Chronos\ChronosTime;
 use DateTimeImmutable;
+use DateTimeZone;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class ChronosTimeTest extends TestCase
 {
@@ -249,6 +251,68 @@ class ChronosTimeTest extends TestCase
     {
         $t = new ChronosTime('23:59:59.999999');
         $this->assertSame('23:59:59.999999', $t->format('H:i:s.u'));
+    }
+
+    /**
+     * Timezones and days on which the clocks change, with a time on that day
+     *
+     * @return array
+     */
+    public static function clockChangeProvider(): array
+    {
+        return [
+            'skipped, 02:00 to 03:00' => ['Europe/Berlin', '2024-03-31', '02:30:15.123456'],
+            'skipped, first minute' => ['Europe/Berlin', '2024-03-31', '02:00:00.000000'],
+            'skipped, 00:00 to 01:00' => ['America/Havana', '2024-03-10', '00:00:00.000000'],
+            'skipped, 23:00 to 00:00' => ['America/Nuuk', '2025-03-29', '23:30:00.000000'],
+            'skipped, 02:00 to 02:30' => ['Australia/Lord_Howe', '2024-10-06', '02:15:00.000000'],
+            'before the change' => ['Europe/Berlin', '2024-03-31', '01:59:59.999999'],
+            'after the change' => ['Europe/Berlin', '2024-03-31', '03:30:00.000000'],
+            'happens twice' => ['Europe/Berlin', '2024-10-27', '02:30:00.000000'],
+        ];
+    }
+
+    #[DataProvider('clockChangeProvider')]
+    public function testFormatOnDayWithClockChange(string $timezone, string $today, string $time): void
+    {
+        $this->withTimezone($timezone, function () use ($today, $time): void {
+            $t = $this->createTimeOnDay($today, $time);
+            $this->assertSame($today . ' ' . $time, $t->format('Y-m-d H:i:s.u'));
+            $this->assertSame(substr($time, 0, 8), (string)$t);
+        });
+    }
+
+    public function testFormatKeepsTimezone(): void
+    {
+        $this->withTimezone('Europe/Berlin', function (): void {
+            $this->assertSame('01:30 CET', $this->createTimeOnDay('2024-03-31', '01:30')->format('H:i T'));
+            $this->assertSame('03:30 CEST', $this->createTimeOnDay('2024-03-31', '03:30')->format('H:i T'));
+        });
+    }
+
+    /**
+     * Creates a time that takes the given day for today
+     */
+    protected function createTimeOnDay(string $today, string $time): ChronosTime
+    {
+        return new class ($today, $time) extends ChronosTime {
+            public function __construct(protected string $today, string $time)
+            {
+                parent::__construct($time);
+            }
+
+            public function toDateTimeImmutable(DateTimeZone|string|null $timezone = null): DateTimeImmutable
+            {
+                $timezone = is_string($timezone) ? new DateTimeZone($timezone) : $timezone;
+
+                return (new DateTimeImmutable($this->today, $timezone))->setTime(
+                    $this->getHours(),
+                    $this->getMinutes(),
+                    $this->getSeconds(),
+                    $this->getMicroseconds(),
+                );
+            }
+        };
     }
 
     public function testComparisons(): void
