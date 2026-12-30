@@ -2557,7 +2557,9 @@ class Chronos extends DateTimeImmutable implements Stringable
     public function wasWithinLast(string|int $timeInterval): bool
     {
         $now = new static();
-        $interval = $now->modify('-' . $timeInterval);
+        // Each unit needs its own sign, otherwise "-1 day 2 hours" adds the hours
+        $modifier = preg_replace('/(?<=[a-z])([\s,]*)(?=\d+\s*[a-z])/i', '$1-', (string)$timeInterval);
+        $interval = $now->modify('-' . $modifier);
         $thisTime = $this->format('U');
 
         return $thisTime >= $interval->format('U') && $thisTime <= $now->format('U');

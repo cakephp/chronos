@@ -1430,7 +1430,9 @@ class ChronosDate implements Stringable
     public function wasWithinLast(string|int $timeInterval): bool
     {
         $now = new static(new Chronos());
-        $interval = $now->modify('-' . $timeInterval);
+        // Each unit needs its own sign, otherwise "-1 month 2 days" adds the days
+        $modifier = preg_replace('/(?<=[a-z])([\s,]*)(?=\d+\s*[a-z])/i', '$1-', (string)$timeInterval);
+        $interval = $now->modify('-' . $modifier);
 
         return $this->greaterThanOrEquals($interval) && $this->lessThanOrEquals($now);
     }
