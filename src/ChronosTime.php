@@ -376,7 +376,21 @@ class ChronosTime implements Stringable
      */
     public function format(string $format): string
     {
-        return $this->toDateTimeImmutable()->format($format);
+        $native = $this->toDateTimeImmutable();
+
+        // If the clocks go forward today, this time may not exist in the default timezone
+        // and PHP moves it to a later one. In UTC every time exists.
+        $time = sprintf('%02d:%02d', $this->getHours(), $this->getMinutes());
+        if ($native->format('H:i') !== $time) {
+            // The moved time is on the next day if the clocks go forward right before midnight.
+            $date = $native->format('H:i') < $time ? $native->modify('-1 day') : $native;
+            $native = new DateTimeImmutable(
+                $date->format('Y-m-d ') . $time . $native->format(':s.u'),
+                new DateTimeZone('UTC'),
+            );
+        }
+
+        return $native->format($format);
     }
 
     /**
