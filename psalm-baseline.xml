@@ -5,7 +5,6 @@
       <code><![CDATA[$object]]></code>
       <code><![CDATA[$options]]></code>
       <code><![CDATA[$timezone]]></code>
-      <code><![CDATA[static::$relativePattern]]></code>
     </ArgumentTypeCoercion>
     <InvalidOperand>
       <code><![CDATA[$this->diffInSeconds($other, $absolute)

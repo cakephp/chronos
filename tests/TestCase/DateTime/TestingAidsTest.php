@@ -19,6 +19,8 @@ use Cake\Chronos\Chronos;
 use Cake\Chronos\ChronosDate;
 use Cake\Chronos\Test\TestCase\TestCase;
 use DateTimeZone;
+use Exception;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 class TestingAidsTest extends TestCase
@@ -170,6 +172,57 @@ class TestingAidsTest extends TestCase
         $this->assertSame('2000-10-10 00:00:00', Chronos::parse('2000-10-10')->toDateTimeString());
     }
 
+    /**
+     * @return array<array{string, string}>
+     */
+    public static function incompleteStringProvider(): array
+    {
+        return [
+            ['noon', '2013-09-01 12:00:00'],
+            ['3pm', '2013-09-01 15:00:00'],
+            ['10:00am', '2013-09-01 10:00:00'],
+            ['monday', '2013-09-02 00:00:00'],
+            ['sat 10:00', '2013-09-07 10:00:00'],
+            ['2 days', '2013-09-03 05:15:05'],
+            ['1 week', '2013-09-08 05:15:05'],
+            ['March 10', '2013-03-10 00:00:00'],
+            ['15:00 March 10', '2013-03-10 15:00:00'],
+            ['last day of february', '2013-02-28 00:00:00'],
+            ['January 3pm 2005', '2005-01-01 15:00:00'],
+            ['10:00 2005', '2005-09-01 10:00:00'],
+        ];
+    }
+
+    #[DataProvider('incompleteStringProvider')]
+    public function testParseIncompleteStringWithTestValueSet(string $time, string $expected): void
+    {
+        Chronos::setTestNow('2013-09-01 05:15:05');
+
+        $this->assertSame($expected, Chronos::parse($time)->toDateTimeString());
+    }
+
+    /**
+     * Strings with a complete date give the same result with and without a test now.
+     */
+    public function testParseCompleteDateWithTestValueSet(): void
+    {
+        Chronos::setTestNow('2013-09-01 05:15:05');
+
+        $this->assertSame('2005-08-15T15:52:01+00:00', Chronos::parse('Mon, 15 Aug 2005 15:52:01 +0000')->toIso8601String());
+        $this->assertSame('2005-08-15T15:52:01+02:00', Chronos::parse('20050815T155201+0200')->toIso8601String());
+        $this->assertSame('2005-08-16 00:00:00', Chronos::parse('08/15/2005 +1 day')->toDateTimeString());
+        $this->assertSame('2020-01-01 00:00:00', Chronos::parse('first day of january 2020')->toDateTimeString());
+    }
+
+    public function testParseInvalidStringWithTestValueSet(): void
+    {
+        Chronos::setTestNow('2013-09-01 05:15:05');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Failed to parse time string (next foo)');
+        Chronos::parse('next foo');
+    }
+
     public function testParseWithTimeZone(): void
     {
         $notNow = Chronos::parse('2013-07-01 12:00:00', 'America/New_York');
@@ -209,6 +262,22 @@ class TestingAidsTest extends TestCase
 
         $this->assertSame('2013-07-01T06:30:00-05:00', Chronos::parse('6:30:00', 'America/Mexico_City')->toIso8601String());
         $this->assertSame('2013-07-01T06:30:00-05:00', Chronos::parse('06:30:00', 'America/Mexico_City')->toIso8601String());
+    }
+
+    /**
+     * The day is the one in the time zone of the result, not the one of the test now.
+     */
+    public function testParseTimeOnAnotherDayWithTimezoneAndTestValueSet(): void
+    {
+        Chronos::setTestNow(new Chronos('2013-07-01 23:00:00', 'UTC'));
+
+        $this->assertSame('2013-07-02T10:00:00+09:00', Chronos::parse('10:00', 'Asia/Tokyo')->toIso8601String());
+        $this->assertSame('2013-07-02T10:00:00+02:00', Chronos::parse('10:00 Europe/Paris')->toIso8601String());
+        $this->assertSame('2013-07-03T00:00:00+02:00', Chronos::parse('tomorrow Europe/Paris')->toIso8601String());
+
+        // PHP takes the day from the time zone argument or the default time zone here.
+        $this->assertSame('2013-07-02T10:00:00+00:00', Chronos::parse('10:00 UTC', 'Asia/Tokyo')->toIso8601String());
+        $this->assertSame('2013-07-01T10:00:00+02:00', Chronos::parse('10:00 +02:00')->toIso8601String());
     }
 
     public function testNullTimezone(): void

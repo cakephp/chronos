@@ -197,7 +197,7 @@ class Chronos extends DateTimeImmutable implements Stringable
     protected static ?DifferenceFormatterInterface $diffFormatter = null;
 
     /**
-     * Regex for relative period.
+     * Regex for relative period. Not used anymore, kept for subclasses.
      */
     // phpcs:disable Generic.Files.LineLength.TooLong
     protected static string $relativePattern = '/this|next|last|tomorrow|yesterday|midnight|today|[+-]|first|last|ago/i';
@@ -244,24 +244,28 @@ class Chronos extends DateTimeImmutable implements Stringable
             return;
         }
 
-        $relative = static::hasRelativeKeywords($time);
-        if ($time && $time !== 'now' && !$relative) {
+        $time = $time ?: 'now';
+        if (!static::hasRelativeKeywords($time)) {
             parent::__construct($time, $timezone);
 
             return;
         }
 
-        $testNow = clone $testNow;
-        $relativeTime = self::isTimeExpression($time);
-        if (!$relativeTime && $timezone !== $testNow->getTimezone()) {
-            $testNow = $testNow->setTimezone($timezone ?? date_default_timezone_get());
+        // The time zone of the result can come from the string, e.g. `10:00 Europe/Paris`.
+        $parts = date_parse($time);
+        $resultTimezone = (new DateTimeImmutable($time, $timezone))->getTimezone();
+        if ($timezone === null && ($parts['zone_type'] ?? null) === 3) {
+            $timezone = $resultTimezone;
         }
 
-        if ($relative) {
-            $testNow = $testNow->modify($time ?? 'now');
+        $testNow = $testNow->setTimezone($timezone ?? date_default_timezone_get());
+        if ($parts['month'] !== false) {
+            // A date without a time means midnight, but modify() would keep the time.
+            $testNow = $testNow->setTime(0, 0);
         }
+        $testNow = $testNow->modify($time);
 
-        parent::__construct($testNow->format('Y-m-d H:i:s.u'), $timezone);
+        parent::__construct($testNow->format('Y-m-d H:i:s.u'), $resultTimezone);
     }
 
     /**
@@ -342,35 +346,20 @@ class Chronos extends DateTimeImmutable implements Stringable
     }
 
     /**
-     * Determine if there is just a time in the time string
-     *
-     * @param string|null $time The time string to check.
-     * @return bool true if there is a keyword, otherwise false
-     */
-    private static function isTimeExpression(?string $time): bool
-    {
-        // Just a time
-        return is_string($time) && preg_match('/^[0-2]?\d:[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?$/', $time);
-    }
-
-    /**
-     * Determine if there is a relative keyword in the time string, this is to
+     * Determine if a part of the date is missing in the time string, this is to
      * create dates relative to now for test instances. e.g.: next tuesday
      *
      * @param string|null $time The time string to check.
-     * @return bool true if there is a keyword, otherwise false
+     * @return bool true if the date depends on now, otherwise false
      */
     public static function hasRelativeKeywords(?string $time): bool
     {
-        if (self::isTimeExpression($time)) {
-            return true;
+        if (!$time) {
+            return false;
         }
-        // skip common format with a '-' in it
-        if ($time && preg_match('/\d{4}-\d{1,2}-\d{1,2}/', $time) !== 1) {
-            return preg_match(static::$relativePattern, $time) > 0;
-        }
+        $parts = date_parse($time);
 
-        return false;
+        return $parts['year'] === false || $parts['month'] === false || $parts['day'] === false;
     }
 
     /**
