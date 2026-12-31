@@ -452,7 +452,7 @@ class Chronos extends DateTimeImmutable implements Stringable
      */
     public static function instance(DateTimeInterface $other): static
     {
-        return new static($other);
+        return static::createFromInterface($other);
     }
 
     /**
@@ -2127,7 +2127,7 @@ class Chronos extends DateTimeImmutable implements Stringable
             return $winner;
         }
 
-        return new static($winner);
+        return static::instance($winner);
     }
 
     /**
@@ -2154,7 +2154,7 @@ class Chronos extends DateTimeImmutable implements Stringable
             return $winner;
         }
 
-        return new static($winner);
+        return static::instance($winner);
     }
 
     /**
@@ -2174,7 +2174,7 @@ class Chronos extends DateTimeImmutable implements Stringable
             return $winner;
         }
 
-        return new static($winner);
+        return static::instance($winner);
     }
 
     /**
@@ -2194,7 +2194,7 @@ class Chronos extends DateTimeImmutable implements Stringable
             return $winner;
         }
 
-        return new static($winner);
+        return static::instance($winner);
     }
 
     /**
