@@ -154,6 +154,21 @@ class ChronosIntervalTest extends TestCase
         $this->assertTrue($interval->isNegative());
     }
 
+    public function testIsNegativeWithNegativeUnits(): void
+    {
+        // Relative strings produce negative units with invert = 0.
+        $interval = ChronosInterval::createFromDateString('-1 day');
+        $this->assertSame('-P1D', $interval->toIso8601String());
+        $this->assertTrue($interval->isNegative());
+
+        $interval = ChronosInterval::createFromDateString('-2 hours -30 minutes');
+        $this->assertTrue($interval->isNegative());
+
+        $zero = new DateInterval('P0D');
+        $zero->invert = 1;
+        $this->assertFalse((new ChronosInterval($zero))->isNegative());
+    }
+
     public function testIsZero(): void
     {
         $interval = ChronosInterval::create('P0D');
