@@ -268,7 +268,26 @@ class ChronosInterval implements Stringable
      */
     public function isNegative(): bool
     {
-        return $this->interval->invert === 1;
+        // Relative strings such as "-1 day" produce negative units with
+        // invert = 0, while diff() produces positive units with invert = 1.
+        // Both represent a negative interval, matching toIso8601String().
+        $values = [
+            $this->interval->y,
+            $this->interval->m,
+            $this->interval->d,
+            $this->interval->h,
+            $this->interval->i,
+            $this->interval->s,
+            $this->interval->f,
+        ];
+        if (max($values) <= 0 && min($values) < 0) {
+            return $this->interval->invert !== 1;
+        }
+        if (min($values) >= 0 && max($values) > 0) {
+            return $this->interval->invert === 1;
+        }
+
+        return false;
     }
 
     /**
